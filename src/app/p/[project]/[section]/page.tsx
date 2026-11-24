@@ -32,7 +32,7 @@ const Editor = async (props: Props) => {
     const { project, section, loaded, layout } = await load(props);
     const current = await loaded.api.section(section);
     if (!current) notFound();
-    const { saving, uploadMode } = loaded.manifest;
+    const { saving, uploadMode, uploads } = loaded.manifest;
     return (
         <SectionEditor
             project={project}
@@ -44,6 +44,7 @@ const Editor = async (props: Props) => {
             version={current.version}
             readOnly={saving.enabled ? undefined : saving.reason}
             uploadMode={uploadMode}
+            uploads={uploads}
         />
     );
 };

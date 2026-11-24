@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Field } from "./fields";
 import { saveSection } from "@/app/actions";
+import type { UploadRules } from "@/lib/admin-contract";
 import type { Ctx, UploadMode } from "./context";
 import { remapListErrors } from "./errors";
 import { Fields } from "./FieldView";
@@ -23,6 +24,8 @@ type SectionEditorProps = {
     /** The stored version the form starts from (null if never saved). A save based on an older one is refused. */
     version: string | null;
     uploadMode: UploadMode;
+    /** The project's upload kinds, from its manifest. */
+    uploads: Record<string, UploadRules>;
     /** Why saving is off, if it is. */
     readOnly?: string;
 };
@@ -37,6 +40,7 @@ export const SectionEditor = ({
     missing = false,
     version: initialVersion,
     uploadMode,
+    uploads,
     readOnly,
 }: SectionEditorProps) => {
     const [value, setValue] = useState<Value>(initial);
@@ -98,6 +102,8 @@ export const SectionEditor = ({
         focusLater: (id) => (pendingFocus.current = id),
         announce: setAnnouncement,
         uploadMode,
+        uploads,
+        uploadUrl: `/p/${encodeURIComponent(project)}/upload`,
     };
 
     const onSubmit = async (e: React.FormEvent) => {
