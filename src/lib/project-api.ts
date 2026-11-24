@@ -1,0 +1,191 @@
+import {
+    CONTRACT_VERSION,
+    sign,
+    type Body,
+    type Manifest,
+    type Rejection,
+    type RevisionsPage,
+    type SaveResult,
+    type SectionRead,
+    type SectionSaveResult,
+} from "./admin-contract";
+import { projectSecret, type Project } from "./projects";
+
+/** The contract versions this panel can edit. A project reporting any other is shown as unavailable. */
+export const SUPPORTED_CONTRACTS: readonly number[] = [CONTRACT_VERSION];
+
+/** How long the panel waits for a project's API, in ms. A project that takes longer is unavailable for now. */
+export const API_TIMEOUT = 10_000;
+
+/**
+ * Why a project can't be edited right now: it didn't answer, it refused this panel's signature, it speaks a contract
+ * version this panel doesn't, or it answered something that isn't the contract.
+ */
+export type UnavailableReason = "unreachable" | "unauthorized" | "unsupported" | "invalid";
+
+export class ProjectUnavailableError extends Error {
+    readonly reason: UnavailableReason;
+    constructor(reason: UnavailableReason, message: string) {
+        super(message);
+        this.name = "ProjectUnavailableError";
+        this.reason = reason;
+    }
+}
+
+const unavailable = (project: Project, reason: UnavailableReason, detail?: string) => {
+    const messages: Record<UnavailableReason, string> = {
+        unreachable: `${project.name} didn't answer. It may be down; try again later.`,
+        unauthorized: `${project.name} refused this panel's signature. Its secret here must be one of the project's ADMIN_API_SECRETS.`,
+        unsupported: `${project.name} uses content contract ${detail}, and this panel supports ${SUPPORTED_CONTRACTS.join(", ")}.`,
+        invalid: `${project.name} sent an answer this panel can't read${detail ? ` (${detail})` : ""}.`,
+    };
+    return new ProjectUnavailableError(reason, messages[reason]);
+};
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+export const isRejection = (v: unknown): v is Rejection =>
+    isObject(v) && v.ok === false && typeof v.message === "string" && Array.isArray(v.fieldErrors);
+
+const httpOrigin = (value: unknown) => {
+    if (typeof value !== "string") return null;
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.origin : null;
+    } catch {
+        return null;
+    }
+};
+
+/** The manifest, checked enough that the panel can rely on its shape, with the origin reduced to just an origin. */
+const readManifest = (project: Project, body: unknown): Manifest => {
+    if (!isObject(body) || typeof body.contract !== "number") throw unavailable(project, "invalid", "no contract");
+    if (!SUPPORTED_CONTRACTS.includes(body.contract)) throw unavailable(project, "unsupported", String(body.contract));
+    const origin = httpOrigin(isObject(body.project) ? body.project.origin : undefined);
+    const ok =
+        isObject(body.project) &&
+        typeof body.project.name === "string" &&
+        origin &&
+        Array.isArray(body.sections) &&
+        body.sections.every((s) => isObject(s) && typeof s.key === "string" && Array.isArray(s.fields)) &&
+        isObject(body.uploads) &&
+        Array.isArray(body.flags) &&
+        isObject(body.saving) &&
+        typeof body.saving.enabled === "boolean" &&
+        (body.uploadMode === "blob" || body.uploadMode === "local" || body.uploadMode === "off");
+    if (!ok) throw unavailable(project, "invalid", "malformed manifest");
+    const manifest = body as Manifest;
+    return { ...manifest, project: { ...manifest.project, origin } };
+};
+
+type Options = {
+    fetch?: typeof fetch;
+    env?: NodeJS.ProcessEnv;
+    timeout?: number;
+};
+
+/** A raw answer from the project, for the upload relay, which passes it on. */
+export type RawAnswer = { status: number; body: unknown };
+
+/**
+ * A client for one project's content API. Every request is signed with the project's secret and never cached.
+ * Reads throw ProjectUnavailableError when the project can't be used; saves and restores answer the project's own
+ * result, including its refusals (`{ ok: false, message, fieldErrors }`), which the editor shows as they are.
+ */
+export const projectApi = (project: Project, { fetch: send = fetch, env = process.env, timeout }: Options = {}) => {
+    const request = async (
+        method: "GET" | "PUT" | "POST",
+        path: string,
+        body?: Body,
+        contentType?: string,
+    ): Promise<RawAnswer> => {
+        const secret = projectSecret(project, env);
+        if (!secret) throw unavailable(project, "unauthorized");
+        const url = `${project.apiBase}${path}`;
+        let res: Response;
+        try {
+            res = await send(url, {
+                method,
+                headers: {
+                    ...sign({ secret, method, url, body }),
+                    ...(contentType && { "Content-Type": contentType }),
+                },
+                body: body as BodyInit | undefined,
+                cache: "no-store",
+                // A redirect would send the signed request somewhere it wasn't signed for.
+                redirect: "manual",
+                signal: AbortSignal.timeout(timeout ?? API_TIMEOUT),
+            });
+        } catch {
+            throw unavailable(project, "unreachable");
+        }
+        if (res.status === 401) throw unavailable(project, "unauthorized");
+        const text = await res.text();
+        try {
+            return { status: res.status, body: JSON.parse(text) };
+        } catch {
+            throw res.status >= 500
+                ? unavailable(project, "unreachable")
+                : unavailable(project, "invalid", `HTTP ${res.status}`);
+        }
+    };
+
+    const sectionPath = (key: string) => `/sections/${encodeURIComponent(key)}`;
+
+    /** A save or restore's result: a success, or the project's refusal as it sent it. */
+    const change = <T extends { ok: true }>(answer: RawAnswer, isOk: (body: Record<string, unknown>) => boolean) => {
+        if (answer.status === 200 && isObject(answer.body) && answer.body.ok === true && isOk(answer.body)) {
+            return answer.body as T;
+        }
+        if (isRejection(answer.body)) return answer.body;
+        throw unavailable(project, "invalid", `HTTP ${answer.status}`);
+    };
+
+    return {
+        project,
+
+        manifest: async (): Promise<Manifest> => {
+            const { status, body } = await request("GET", "/manifest");
+            if (status !== 200) throw unavailable(project, "invalid", `HTTP ${status}`);
+            return readManifest(project, body);
+        },
+
+        /** The section as stored, or null if the project has no such section. */
+        section: async (key: string): Promise<SectionRead | null> => {
+            const { status, body } = await request("GET", sectionPath(key));
+            if (status === 404) return null;
+            if (status !== 200 || !isObject(body) || typeof body.missing !== "boolean") {
+                throw unavailable(project, "invalid", `HTTP ${status}`);
+            }
+            return body as SectionRead;
+        },
+
+        save: async (key: string, data: unknown, version: string | null): Promise<SectionSaveResult> =>
+            change(
+                await request("PUT", sectionPath(key), JSON.stringify({ data, version }), "application/json"),
+                (b) => typeof b.version === "string",
+            ),
+
+        /** One page of the section's earlier versions, newest first, or null if there's no such section. */
+        revisions: async (key: string, { limit, offset }: { limit: number; offset: number }) => {
+            const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+            const { status, body } = await request("GET", `${sectionPath(key)}/revisions?${query}`);
+            if (status === 404) return null;
+            if (status !== 200 || !isObject(body) || !Array.isArray(body.revisions)) {
+                throw unavailable(project, "invalid", `HTTP ${status}`);
+            }
+            return body as RevisionsPage;
+        },
+
+        restore: async (key: string, id: number): Promise<SaveResult> =>
+            change(await request("POST", `${sectionPath(key)}/revisions/${id}/restore`), () => true),
+
+        /** Forwards a Vercel Blob client-token request, as the browser sent it. */
+        uploadToken: (body: string) => request("POST", "/uploads/token", body, "application/json"),
+
+        /** Forwards a multipart upload (local fixture mode), as the browser sent it. */
+        upload: (body: Uint8Array, contentType: string) => request("POST", "/uploads", body, contentType),
+    };
+};
+
+export type ProjectApi = ReturnType<typeof projectApi>;
