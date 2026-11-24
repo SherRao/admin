@@ -1,8 +1,20 @@
-/** Placeholder until the project list lands (openspec change extract-content-admin, task 6.2 onwards). */
+import { Suspense } from "react";
+import { ownerOrSignIn } from "./_owner";
+
+export const metadata = { title: "Projects" };
+
+const Overview = async () => {
+    const session = await ownerOrSignIn("/");
+    return <p className="lede">Signed in as {session.user?.name ?? "the owner"}.</p>;
+};
+
 const Home = () => (
-    <main>
-        <h1>Content admin</h1>
-    </main>
+    <>
+        <h1>Projects</h1>
+        <Suspense fallback={<p>Loading…</p>}>
+            <Overview />
+        </Suspense>
+    </>
 );
 
 export default Home;
