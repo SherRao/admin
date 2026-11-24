@@ -8,6 +8,7 @@ export const pageTitle = async (project: string, page?: { section?: string; flag
     try {
         const loaded = await loadProject(project);
         if (!loaded) return "Not found";
+        if (!loaded.available) return `${loaded.project.name} (unavailable)`;
         const name = loaded.manifest.project.name;
         const title = page?.section
             ? sectionLayout(loaded, page.section)?.title

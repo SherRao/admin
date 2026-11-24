@@ -10,6 +10,8 @@ const PAGES = [
     ...SECTIONS.map((s) => `/p/fixture/${s}`),
     ...SECTIONS.map((s) => `/p/fixture/${s}/revisions`),
     "/p/fixture/flags/assumed",
+    "/p/newer",
+    "/p/down/profile",
 ];
 
 const axe = (page: Page) =>

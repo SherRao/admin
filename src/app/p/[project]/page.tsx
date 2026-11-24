@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { loadProject, projectHref } from "@/lib/load-project";
 import { ownerOrSignIn } from "../../_owner";
 import { pageTitle } from "./title";
+import { Unavailable } from "./Unavailable";
 
 type Props = { params: Promise<{ project: string }> };
 
@@ -17,6 +18,7 @@ const Overview = async ({ params }: Props) => {
     await ownerOrSignIn(projectHref(project));
     const loaded = await loadProject(project);
     if (!loaded) notFound();
+    if (!loaded.available) return <Unavailable {...loaded} />;
     const { manifest } = loaded;
     return (
         <>

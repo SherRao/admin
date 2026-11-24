@@ -91,7 +91,10 @@ describe("the upload relay", () => {
         expect(res.status).toBe(200);
         const { url } = await res.json();
         expect(url).toMatch(/^\/uploads\/resume\/[0-9a-f-]{36}\.pdf$/);
-        expect(fixture.received).toEqual([{ method: "POST", path: "/uploads", signed: true }]);
+        expect(fixture.received).toEqual([
+            { method: "GET", path: "/manifest", signed: true },
+            { method: "POST", path: "/uploads", signed: true },
+        ]);
     });
 
     it("turns the project's refusal into the { error } the upload button reads", async () => {
@@ -108,7 +111,10 @@ describe("the upload relay", () => {
             type: "blob.generate-client-token",
             clientToken: `fixture-token:${PATHNAME}`,
         });
-        expect(fixture.received).toEqual([{ method: "POST", path: "/uploads/token", signed: true }]);
+        expect(fixture.received).toEqual([
+            { method: "GET", path: "/manifest", signed: true },
+            { method: "POST", path: "/uploads/token", signed: true },
+        ]);
     });
 
     it("turns a refused token request into { error }", async () => {
@@ -135,6 +141,14 @@ describe("the upload relay", () => {
         const refused = await relay(tokenRequest(PATHNAME), "application/json");
         expect(refused.status).toBe(502);
         expect((await refused.json()).error).toMatch(/refused this panel's signature/);
+    });
+
+    it("forwards nothing to a project on a contract version the panel doesn't support", async () => {
+        useFixture({ contract: 2 });
+        const res = await relay(multipart("resume", new File([PDF], "r.pdf", { type: "application/pdf" })));
+        expect(res.status).toBe(502);
+        expect((await res.json()).error).toBe("Fixture site uses content contract 2, and this panel supports 1.");
+        expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
     });
 
     it("refuses anything but a token request or a multipart form", async () => {

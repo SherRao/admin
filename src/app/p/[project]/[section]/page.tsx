@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SectionEditor } from "@/editor/SectionEditor";
-import { loadProject, projectHref, sectionLayout } from "@/lib/load-project";
+import { isUnavailable, loadProject, projectHref, readFrom, sectionLayout } from "@/lib/load-project";
 import { ownerOrSignIn } from "../../../_owner";
 import { pageTitle } from "../title";
+import { Unavailable } from "../Unavailable";
 
 type Props = { params: Promise<{ project: string; section: string }> };
 
@@ -14,13 +15,15 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
     return { title: await pageTitle(project, { section }) };
 };
 
-/** The section's layout in the project's manifest, for the owner, or a 404. */
+/** The section's layout in the project's manifest, for the owner, why the project is unavailable, or a 404. */
 const load = async ({ params }: Props) => {
     const { project, section } = await params;
     await ownerOrSignIn(projectHref(project, section));
     const loaded = await loadProject(project);
-    const layout = loaded && sectionLayout(loaded, section);
-    if (!loaded || !layout) notFound();
+    if (!loaded) notFound();
+    if (!loaded.available) return loaded;
+    const layout = sectionLayout(loaded, section);
+    if (!layout) notFound();
     return { project, section, loaded, layout };
 };
 
@@ -29,8 +32,11 @@ const load = async ({ params }: Props) => {
  * section that fails the project's checks still opens, with the problems shown, so it can be fixed here.
  */
 const Editor = async (props: Props) => {
-    const { project, section, loaded, layout } = await load(props);
-    const current = await loaded.api.section(section);
+    const found = await load(props);
+    if (isUnavailable(found)) return <Unavailable {...found} />;
+    const { project, section, loaded, layout } = found;
+    const current = await readFrom(loaded, () => loaded.api.section(section));
+    if (isUnavailable(current)) return <Unavailable {...current} />;
     if (!current) notFound();
     const { saving, uploadMode, uploads } = loaded.manifest;
     return (
@@ -51,7 +57,10 @@ const Editor = async (props: Props) => {
 };
 
 const Heading = async (props: Props) => {
-    const { project, section, layout } = await load(props);
+    const found = await load(props);
+    // The editor's place says why the project is unavailable, under its own heading.
+    if (isUnavailable(found)) return null;
+    const { project, section, layout } = found;
     return (
         <div className="page-head">
             <h1>{layout.title}</h1>

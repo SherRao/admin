@@ -30,13 +30,18 @@ export const POST = async (request: Request, { params }: { params: Promise<{ pro
     if (!project) return fail(404, "That project isn't registered with this panel.");
 
     const type = request.headers.get("Content-Type") ?? "";
+    const isToken = /^application\/json\b/i.test(type);
+    if (!isToken && !/^multipart\/form-data\b/i.test(type)) {
+        return fail(415, "Send a Blob client-token request or a multipart form with a kind and a file.");
+    }
     const api = projectApi(project);
     let answer;
     try {
-        if (/^application\/json\b/i.test(type)) answer = await api.uploadToken(await request.text());
-        else if (/^multipart\/form-data\b/i.test(type)) {
-            answer = await api.upload(new Uint8Array(await request.arrayBuffer()), type);
-        } else return fail(415, "Send a Blob client-token request or a multipart form with a kind and a file.");
+        // Only to a project the panel can edit: not one on another contract version.
+        await api.manifest();
+        answer = isToken
+            ? await api.uploadToken(await request.text())
+            : await api.upload(new Uint8Array(await request.arrayBuffer()), type);
     } catch (error) {
         if (error instanceof ProjectUnavailableError) return fail(502, error.message);
         throw error;
