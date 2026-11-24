@@ -14,8 +14,8 @@ test("signed out, every page redirects to sign-in", async ({ request, page }) =>
     await expect(page.getByRole("button", { name: /sign in with github/i })).toBeVisible();
 });
 
-test("sign-in itself doesn't need a session", async ({ request }) => {
-    for (const path of ["/api/auth/signin", "/api/auth/providers", "/api/auth/csrf"]) {
+test("sign-in itself and robots.txt don't need a session", async ({ request }) => {
+    for (const path of ["/api/auth/signin", "/api/auth/providers", "/api/auth/csrf", "/robots.txt"]) {
         expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(200);
     }
 });

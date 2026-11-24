@@ -36,6 +36,8 @@ Only one GitHub account can sign in: the one whose numeric id is `ADMIN_GITHUB_I
 
 Locally, also set `AUTH_TRUST_HOST=true`.
 
+Every route sends `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` (the site's `/admin` headers), pages carry `noindex, nofollow`, and `robots.txt` disallows everything.
+
 ## Projects
 
 `src/lib/projects.ts` registers each project as `{ id, name, apiBase, secretEnv }`. The panel signs every request to a project's content API with the secret in `secretEnv`, which must be one of that project's `ADMIN_API_SECRETS`. A project whose secret isn't set isn't registered, and secrets are set only in Production, so preview deployments manage nothing.

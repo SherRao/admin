@@ -5,6 +5,8 @@ import "./admin.css";
 
 export const metadata: Metadata = {
     title: { template: "%s · admin", default: "admin" },
+    // Private: no page is indexed or followed, and robots.txt disallows everything too.
+    robots: { index: false, follow: false },
 };
 
 /** The panel's shell: a way home and sign-out. Pages check the owner session themselves. */
