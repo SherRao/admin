@@ -42,6 +42,18 @@ Locally, also set `AUTH_TRUST_HOST=true`.
 
 `src/lib/admin-contract.ts` is a byte-for-byte copy of the site's (its header names the site commit). Change the site's copy first, then copy it here; the known-answer test in `tests/unit/admin-contract.test.ts` fails if the two disagree. `src/lib/project-api.ts` is the signed client.
 
+## Pages
+
+| Route                              | What it shows                                                        |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| `/`                                | Every registered project                                             |
+| `/p/[project]`                     | The project's sections and flags, from its manifest                  |
+| `/p/[project]/[section]`           | The section's editor, built from the layout in the manifest          |
+| `/p/[project]/[section]/revisions` | The section's history, a page at a time, with restore                |
+| `/p/[project]/flags/[flag]`        | Everything marked with a flag the manifest lists, like assumed facts |
+
+The editor (`src/editor/`) is the site's in-site editor, ported. Saves and restores are Server Actions that check the owner session, then call the project's API; the project validates, versions and publishes.
+
 ## Local development
 
 Against the site, run it on :3000 with fixture content and `ADMIN_API_SECRETS=dev-secret`, then the admin on :3001 with this in `.env.local`:
