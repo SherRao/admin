@@ -45,6 +45,7 @@ const Editor = async (props: Props) => {
             readOnly={saving.enabled ? undefined : saving.reason}
             uploadMode={uploadMode}
             uploads={uploads}
+            origin={loaded.manifest.project.origin}
         />
     );
 };

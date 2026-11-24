@@ -6,7 +6,7 @@ import { ownerOrSignIn } from "../../_owner";
 
 type Props = { children: React.ReactNode; params: Promise<{ project: string }> };
 
-/** A project's navigation: its name, its sections and its flags, from its manifest. */
+/** A project's navigation: its name, its sections, its flags and its public site, from its manifest. */
 const ProjectNav = async ({ params }: Pick<Props, "params">) => {
     const { project } = await params;
     await ownerOrSignIn(projectHref(project));
@@ -29,6 +29,11 @@ const ProjectNav = async ({ params }: Pick<Props, "params">) => {
                         <Link href={projectHref(project, "flags", f.key)}>{f.title}</Link>
                     </li>
                 ))}
+                <li>
+                    <a href={manifest.project.origin} target="_blank" rel="noopener noreferrer">
+                        View site<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                </li>
             </ul>
         </nav>
     );
