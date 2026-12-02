@@ -14,6 +14,8 @@ export type Ctx = {
     uploadMode: UploadMode;
     /** The project's upload kinds, from its manifest. */
     uploads: Record<string, UploadRules>;
+    /** The project's public origin, which site-relative paths in its content preview from. */
+    origin: string;
     /** Where uploads go: the panel's relay for this project. */
     uploadUrl: string;
 };

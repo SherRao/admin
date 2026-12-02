@@ -2,31 +2,8 @@ import { upload } from "@vercel/blob/client";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Ctx } from "./context";
 import { getIn, type Path } from "./form-state";
+import { toSafePreviewSrc } from "./preview";
 import { takesImages, uploadPathname, uploadProblem, uploadVerb } from "./upload-rules";
-
-const toSafePreviewSrc = (value: string): string => {
-    const trimmed = value.trim();
-    if (!trimmed) return "";
-
-    // Disallow control characters to avoid parser ambiguities.
-    if (/[\u0000-\u001F\u007F]/.test(trimmed)) return "";
-
-    // Allow only root-relative paths (not protocol-relative //...).
-    if (trimmed.startsWith("/")) {
-        if (trimmed.startsWith("//")) return "";
-        return trimmed;
-    }
-
-    try {
-        const u = new URL(trimmed);
-        if (u.protocol !== "http:" && u.protocol !== "https:") return "";
-        // Do not allow embedded credentials in preview URLs.
-        if (u.username || u.password) return "";
-        return u.toString();
-    } catch {
-        return "";
-    }
-};
 
 /**
  * Uploads a file of one of the project's upload kinds and puts its URL in the field. The project decides where it
@@ -54,7 +31,7 @@ export const UploadButton = ({ kind, path, ctx, label }: { kind: string; path: P
     }, []);
     const rule = ctx.uploads[kind];
     const current = String(getIn(ctx.value, path) ?? "");
-    const safePreviewSrc = toSafePreviewSrc(current);
+    const safePreviewSrc = toSafePreviewSrc(current, ctx.origin);
 
     if (!rule) return <p className="hint">This project doesn&apos;t declare “{kind}” uploads. Enter a URL instead.</p>;
 

@@ -26,6 +26,8 @@ type SectionEditorProps = {
     uploadMode: UploadMode;
     /** The project's upload kinds, from its manifest. */
     uploads: Record<string, UploadRules>;
+    /** The project's public origin, from its manifest. */
+    origin: string;
     /** Why saving is off, if it is. */
     readOnly?: string;
 };
@@ -41,6 +43,7 @@ export const SectionEditor = ({
     version: initialVersion,
     uploadMode,
     uploads,
+    origin,
     readOnly,
 }: SectionEditorProps) => {
     const [value, setValue] = useState<Value>(initial);
@@ -103,6 +106,7 @@ export const SectionEditor = ({
         announce: setAnnouncement,
         uploadMode,
         uploads,
+        origin,
         uploadUrl: `/p/${encodeURIComponent(project)}/upload`,
     };
 
