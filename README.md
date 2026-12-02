@@ -21,6 +21,23 @@ Next.js 16 (App Router), React 19 and TypeScript, with pnpm, Oxlint and Oxfmt, H
 
 Run `pnpm build` before `pnpm test:e2e`, and `pnpm exec playwright install chromium` once.
 
+## Projects
+
+`src/lib/projects.ts` registers each project as `{ id, name, apiBase, secretEnv }`. The panel signs every request to a project's content API with the secret in `secretEnv`, which must be one of that project's `ADMIN_API_SECRETS`. A project whose secret isn't set isn't registered, and secrets are set only in Production, so preview deployments manage nothing.
+
+`src/lib/admin-contract.ts` is a byte-for-byte copy of the site's (its header names the site commit). Change the site's copy first, then copy it here; the known-answer test in `tests/unit/admin-contract.test.ts` fails if the two disagree. `src/lib/project-api.ts` is the signed client.
+
+## Local development
+
+Against the site, run it on :3000 with fixture content and `ADMIN_API_SECRETS=dev-secret`, then the admin on :3001 with this in `.env.local`:
+
+```sh
+ADMIN_PROJECTS=[{"id":"site","name":"sherrao.tech (local)","apiBase":"http://localhost:3000/api/admin/v1","secretEnv":"PROJECT_SITE_SECRET"}]
+PROJECT_SITE_SECRET=dev-secret
+```
+
+Without the site, `pnpm fixture` serves a made-up project on :3301 that implements the contract in memory (`tests/fixture-project/`, the same one the tests use). Point `ADMIN_PROJECTS` at `http://localhost:3301/api/admin/v1` and start it with `FIXTURE_SECRETS=dev-secret`.
+
 ## Releases
 
 Commits follow Conventional Commits (checked by commitlint). On every push to `main`, release-please keeps a release PR up to date; merging it tags a release and merges it into `live`, the branch production deploys from.

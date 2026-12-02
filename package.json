@@ -11,6 +11,7 @@
         "format:check": "oxfmt --check src tests scripts \"*.{ts,mts,mjs}\"",
         "test": "vitest run",
         "test:e2e": "playwright test",
+        "fixture": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/fixture-project/server.ts",
         "prepare": "husky"
     },
     "lint-staged": {
