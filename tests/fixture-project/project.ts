@@ -15,8 +15,9 @@ import { LAYOUT, problems, seed, UPLOADS } from "./content.ts";
  * A project that implements content contract v1 in memory, for the admin's tests: the same endpoints, statuses and
  * refusals as the site's /api/admin/v1, over made-up content (./content.ts). Nothing here is used by the app itself.
  *
- * Besides the contract, it serves what a site would serve publicly (uploaded files and the stage photos), and a
- * test-only `POST /__fixture/reset` that puts the content back as it started.
+ * Besides the contract, it serves what a site would serve publicly (uploaded files and the stage photos), and two
+ * test-only routes: `POST /__fixture/reset` puts the content back as it started, and `POST /__fixture/store` stores a
+ * section without checking it.
  */
 export type FixtureOptions = {
     /** The secrets it accepts, like the site's ADMIN_API_SECRETS. */
@@ -217,6 +218,14 @@ export const createFixtureProject = (options: FixtureOptions) => {
         const url = new URL(request.url);
         if (request.method === "POST" && url.pathname === "/__fixture/reset") {
             reset();
+            return json({ ok: true });
+        }
+        if (request.method === "POST" && url.pathname === "/__fixture/store") {
+            // Test-only: stores a section as given, without its checks (`data: null` removes it), like content that
+            // was valid under an older schema, or a section never saved.
+            const { key, data } = (await request.json()) as { key: string; data: unknown };
+            if (data === null) sections.delete(key);
+            else store(key, data);
             return json({ ok: true });
         }
         if (request.method === "GET" && url.pathname.startsWith("/uploads/")) {
