@@ -21,6 +21,21 @@ Next.js 16 (App Router), React 19 and TypeScript, with pnpm, Oxlint and Oxfmt, H
 
 Run `pnpm build` before `pnpm test:e2e`, and `pnpm exec playwright install chromium` once.
 
+## Sign-in
+
+Only one GitHub account can sign in: the one whose numeric id is `ADMIN_GITHUB_ID`. Sign-in uses Auth.js with the panel's own GitHub OAuth app (callback `https://admin.sherrao.tech/api/auth/callback/github`), and sessions are one-week JWT cookies, so the panel keeps no state. `src/proxy.ts` sends signed-out page loads to sign-in, and every page, action and upload checks the owner session itself (`src/lib/require-owner.ts`).
+
+| Variable              | What it is                                                |
+| --------------------- | --------------------------------------------------------- |
+| `AUTH_SECRET`         | Signs sessions (`npx auth secret` makes one)              |
+| `AUTH_GITHUB_ID`      | The panel's GitHub OAuth app client ID                    |
+| `AUTH_GITHUB_SECRET`  | The panel's GitHub OAuth app client secret                |
+| `ADMIN_GITHUB_ID`     | The numeric GitHub user id allowed in. Unset, nobody is   |
+| `PROJECT_SITE_SECRET` | The site's content API secret (see [Projects](#projects)) |
+| `ADMIN_PROJECTS`      | Local development and tests only: replaces the registry   |
+
+Locally, also set `AUTH_TRUST_HOST=true`.
+
 ## Projects
 
 `src/lib/projects.ts` registers each project as `{ id, name, apiBase, secretEnv }`. The panel signs every request to a project's content API with the secret in `secretEnv`, which must be one of that project's `ADMIN_API_SECRETS`. A project whose secret isn't set isn't registered, and secrets are set only in Production, so preview deployments manage nothing.
