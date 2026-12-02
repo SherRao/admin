@@ -3,10 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { restoreRevision } from "@/app/actions";
-import { loadProject, projectHref, sectionLayout } from "@/lib/load-project";
+import { isUnavailable, loadProject, projectHref, readFrom, sectionLayout } from "@/lib/load-project";
 import { pageNumber, PER_PAGE } from "@/lib/paging";
 import { ownerOrSignIn } from "../../../../_owner";
 import { pageTitle } from "../../title";
+import { Unavailable } from "../../Unavailable";
 
 type Props = {
     params: Promise<{ project: string; section: string }>;
@@ -49,12 +50,17 @@ const Revisions = async ({ params, searchParams }: Props) => {
     const { project, section } = await params;
     await ownerOrSignIn(projectHref(project, section, "revisions"));
     const loaded = await loadProject(project);
-    const layout = loaded && sectionLayout(loaded, section);
-    if (!loaded || !layout) notFound();
+    if (!loaded) notFound();
+    if (!loaded.available) return <Unavailable {...loaded} />;
+    const layout = sectionLayout(loaded, section);
+    if (!layout) notFound();
     const { restored, error, page: pageParam } = await searchParams;
     const page = pageNumber(pageParam);
     // The project reads one more than a page, to tell whether there are older versions.
-    const listed = await loaded.api.revisions(section, { limit: PER_PAGE, offset: (page - 1) * PER_PAGE });
+    const listed = await readFrom(loaded, () =>
+        loaded.api.revisions(section, { limit: PER_PAGE, offset: (page - 1) * PER_PAGE }),
+    );
+    if (isUnavailable(listed)) return <Unavailable {...listed} />;
     if (!listed) notFound();
     const { current, revisions, hasOlder } = listed;
     const pageHref = (n: number) => `${projectHref(project, section, "revisions")}${n > 1 ? `?page=${n}` : ""}`;

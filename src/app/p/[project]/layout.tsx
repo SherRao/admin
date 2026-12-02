@@ -12,6 +12,8 @@ const ProjectNav = async ({ params }: Pick<Props, "params">) => {
     await ownerOrSignIn(projectHref(project));
     const loaded = await loadProject(project);
     if (!loaded) notFound();
+    // An unavailable project's pages say why; there's nothing to navigate to.
+    if (!loaded.available) return null;
     const { manifest } = loaded;
     return (
         <nav aria-label="Project" className="project-nav">

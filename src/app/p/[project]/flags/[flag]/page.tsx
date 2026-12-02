@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { loadProject, projectHref } from "@/lib/load-project";
+import { isUnavailable, loadProject, projectHref, readFrom } from "@/lib/load-project";
 import { ownerOrSignIn } from "../../../../_owner";
 import { pageTitle } from "../../title";
+import { Unavailable } from "../../Unavailable";
 import { findFlagged } from "./find";
 
 type Props = { params: Promise<{ project: string; flag: string }> };
@@ -18,23 +19,30 @@ const load = async ({ params }: Props) => {
     const { project, flag } = await params;
     await ownerOrSignIn(projectHref(project, "flags", flag));
     const loaded = await loadProject(project);
-    const info = loaded?.manifest.flags.find((f) => f.key === flag);
-    if (!loaded || !info) notFound();
+    if (!loaded) notFound();
+    if (!loaded.available) return loaded;
+    const info = loaded.manifest.flags.find((f) => f.key === flag);
+    if (!info) notFound();
     return { project, loaded, info };
 };
 
 /** Every object in every section of the project marked with the flag, linked to its checkbox in the editor. */
 const FlaggedList = async (props: Props) => {
-    const { project, loaded, info } = await load(props);
-    const sections = await Promise.all(
-        loaded.manifest.sections.map(async (s) => ({ ...s, data: (await loaded.api.section(s.key))?.data })),
+    const found = await load(props);
+    if (isUnavailable(found)) return <Unavailable {...found} />;
+    const { project, loaded, info } = found;
+    const sections = await readFrom(loaded, () =>
+        Promise.all(
+            loaded.manifest.sections.map(async (s) => ({ ...s, data: (await loaded.api.section(s.key))?.data })),
+        ),
     );
-    const found = sections.flatMap((s) => findFlagged(info.key, s.key, s.data));
-    if (!found.length) return <p>Nothing is marked {info.title.toLowerCase()}.</p>;
+    if (isUnavailable(sections)) return <Unavailable {...sections} />;
+    const flagged = sections.flatMap((s) => findFlagged(info.key, s.key, s.data));
+    if (!flagged.length) return <p>Nothing is marked {info.title.toLowerCase()}.</p>;
     const titles = new Map(sections.map((s) => [s.key, s.title]));
     return (
         <ul className="assumed">
-            {found.map((f) => (
+            {flagged.map((f) => (
                 <li key={`${f.section}-${f.path.join("-")}`}>
                     <span className="tag">{titles.get(f.section)}</span>{" "}
                     <Link href={`${projectHref(project, f.section)}#f-${[...f.path, info.key].join("-")}`}>
@@ -47,7 +55,9 @@ const FlaggedList = async (props: Props) => {
 };
 
 const Heading = async (props: Props) => {
-    const { info } = await load(props);
+    const found = await load(props);
+    if (isUnavailable(found)) return null;
+    const { info } = found;
     return (
         <div className="page-head">
             <h1>{info.title}</h1>

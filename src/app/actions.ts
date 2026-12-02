@@ -24,7 +24,8 @@ const ownerRefusal = async (): Promise<Rejection | null> => {
 
 /**
  * Runs a change against a registered project for the owner: a refusal if there's no owner session, no such project,
- * or the project can't be reached. Otherwise the project's own answer, including its refusals.
+ * or the project is unavailable (down, refusing the signature, or on an unsupported contract). Otherwise the
+ * project's own answer, including its refusals.
  */
 const change = async <T extends SaveResult>(
     projectId: unknown,
@@ -34,8 +35,11 @@ const change = async <T extends SaveResult>(
     if (refused) return refused;
     const project = typeof projectId === "string" ? findProject(projectId) : undefined;
     if (!project) return reject("That project isn't registered with this panel.");
+    const api = projectApi(project);
     try {
-        return await run(projectApi(project));
+        // Only a project the panel can edit takes changes: one on another contract version could read them otherwise.
+        await api.manifest();
+        return await run(api);
     } catch (error) {
         if (error instanceof ProjectUnavailableError) return reject(`${error.message} Nothing was saved.`);
         throw error;
