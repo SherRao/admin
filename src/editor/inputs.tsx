@@ -1,6 +1,7 @@
 import type { Ctx } from "./context";
 import type { Field } from "./fields";
 import { fieldId, getIn, pathKey, type Path } from "./form-state";
+import { UploadButton } from "./UploadButton";
 
 /** Label, hint and error ids for one input. */
 export const described = (path: Path, ctx: Ctx, hint?: string) => {
@@ -93,6 +94,7 @@ export const InputField = ({ field, path, ctx }: InputFieldProps) => {
                 />
             )}
             <ErrorText id={id} text={error} />
+            {field.kind === "upload" && <UploadButton kind={field.upload} path={path} ctx={ctx} label={field.label} />}
         </div>
     );
 };

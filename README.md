@@ -54,6 +54,10 @@ Locally, also set `AUTH_TRUST_HOST=true`.
 
 The editor (`src/editor/`) is the site's in-site editor, ported. Saves and restores are Server Actions that check the owner session, then call the project's API; the project validates, versions and publishes.
 
+### Uploads
+
+The editor's upload button reads each upload kind's rules (types, size, path prefix) from the project's manifest. Uploads go through `/p/[project]/upload`, which checks the owner session and forwards the request, signed and unchanged, to the project: a Vercel Blob client-token request to its `POST /uploads/token` (the browser then uploads straight to the project's own Blob store, so the panel never holds its storage credentials), or, in local fixture mode, the file itself to its `POST /uploads`. A project's refusal comes back as `{ error }`.
+
 ## Local development
 
 Against the site, run it on :3000 with fixture content and `ADMIN_API_SECRETS=dev-secret`, then the admin on :3001 with this in `.env.local`:

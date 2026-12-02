@@ -1,4 +1,4 @@
-import type { UploadMode } from "@/lib/admin-contract";
+import type { UploadMode, UploadRules } from "@/lib/admin-contract";
 import type { Path, Value } from "./form-state";
 
 export type { UploadMode };
@@ -12,4 +12,8 @@ export type Ctx = {
     focusLater: (id: string) => void;
     announce: (msg: string) => void;
     uploadMode: UploadMode;
+    /** The project's upload kinds, from its manifest. */
+    uploads: Record<string, UploadRules>;
+    /** Where uploads go: the panel's relay for this project. */
+    uploadUrl: string;
 };
