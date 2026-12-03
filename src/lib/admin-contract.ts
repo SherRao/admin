@@ -1,5 +1,5 @@
 // Copied byte-for-byte from the site repo (SherRao/Website), src/lib/admin-contract.ts at commit
-// 4b655b0447358b94308e618e8c54cc4dd28b7e60 (feat/admin-api-5-uploads). Everything below this header is that file,
+// ad9003c6a95150af5dff93c125b46fae14f3cf43 (main). Everything below this header is that file,
 // unchanged. Don't edit it here: change the site's copy first, then copy it again and update this header.
 /**
  * The content API contract between a site and the admin app (openspec/changes/extract-content-admin). The admin app
@@ -34,6 +34,18 @@ export type LayoutField<Upload extends string = string> =
     | { kind: "number"; key: string; label: string; step?: number; optional?: boolean; hint?: string }
     | { kind: "checkbox"; key: string; label: string; optional?: boolean; hint?: string }
     | { kind: "select"; key: string; label: string; options: { value: number | string; label: string }[] }
+    /**
+     * Several values from a fixed list, shown as checkboxes. Stored as an array of the chosen values in the options'
+     * order, with no duplicates: [] when none is chosen. A missing value reads as []. Stored values that aren't
+     * options are kept and shown, so the site's refusal of them can be fixed by unticking.
+     */
+    | {
+          kind: "multiselect";
+          key: string;
+          label: string;
+          options: { value: string; label: string }[];
+          hint?: string;
+      }
     | { kind: "group"; key: string; label: string; fields: LayoutField<Upload>[] }
     | {
           kind: "list";
@@ -48,6 +60,14 @@ export type LayoutField<Upload extends string = string> =
     | { kind: "placeholder"; key: string; label: string; extra?: LayoutField<Upload>[] }
     /** A file upload whose URL is stored. `upload` names one of the manifest's upload kinds. */
     | { kind: "upload"; key: string; label: string; upload: Upload; hint?: string }
+    /**
+     * A point on an image, set by clicking the image. Stored as { x, y }: percent across and percent down the image,
+     * each 0–100, rounded to one decimal. Left out when no point is set; a missing value reads as no point.
+     * `image` names the field holding the image's URL, as a dot path: it's looked up in the object holding this
+     * field, then in each enclosing object outward, and the first object that has the path's first key is used.
+     * A stored value that isn't a valid point is kept and saved back unchanged until the point is set or cleared.
+     */
+    | { kind: "point"; key: string; label: string; image: string; hint?: string }
     /**
      * One of several shapes, told apart by a `kind` value: pick one and edit its fields. Only the chosen shape's
      * fields are saved. If optional, "none" leaves the field out.
@@ -90,8 +110,11 @@ export type FieldError = { path: string; message: string };
 /** Every refusal, from a failed check to a stale save, has this shape. */
 export type Rejection = { ok: false; message: string; fieldErrors: FieldError[] };
 export type SaveResult = { ok: true } | Rejection;
-/** A save also returns the section's new version, which the editor's next save is based on. */
-export type SectionSaveResult = { ok: true; version: string } | Rejection;
+/**
+ * A save also returns the section's new version, which the editor's next save is based on. `warnings` point at fields
+ * the site thinks the owner should look at: the save was still accepted and is live. A restore can carry them too.
+ */
+export type SectionSaveResult = { ok: true; version: string; warnings?: FieldError[] } | Rejection;
 
 /** How the editor uploads: straight to Blob with a token from the site, through the site itself, or not at all. */
 export type UploadMode = "blob" | "local" | "off";
