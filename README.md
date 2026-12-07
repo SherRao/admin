@@ -21,6 +21,56 @@ Next.js 16 (App Router), React 19 and TypeScript, with pnpm, Oxlint and Oxfmt, H
 
 Run `pnpm build` before `pnpm test:e2e`, and `pnpm exec playwright install chromium` once.
 
+## Sign-in
+
+Only one GitHub account can sign in: the one whose numeric id is `ADMIN_GITHUB_ID`. Sign-in uses Auth.js with the panel's own GitHub OAuth app (callback `https://admin.sherrao.tech/api/auth/callback/github`), and sessions are one-week JWT cookies, so the panel keeps no state. `src/proxy.ts` sends signed-out page loads to sign-in, and every page, action and upload checks the owner session itself (`src/lib/require-owner.ts`).
+
+| Variable              | What it is                                                |
+| --------------------- | --------------------------------------------------------- |
+| `AUTH_SECRET`         | Signs sessions (`npx auth secret` makes one)              |
+| `AUTH_GITHUB_ID`      | The panel's GitHub OAuth app client ID                    |
+| `AUTH_GITHUB_SECRET`  | The panel's GitHub OAuth app client secret                |
+| `ADMIN_GITHUB_ID`     | The numeric GitHub user id allowed in. Unset, nobody is   |
+| `PROJECT_SITE_SECRET` | The site's content API secret (see [Projects](#projects)) |
+| `ADMIN_PROJECTS`      | Local development and tests only: replaces the registry   |
+
+Locally, also set `AUTH_TRUST_HOST=true`.
+
+Every route sends `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: strict-origin-when-cross-origin` (the site's `/admin` headers), pages carry `noindex, nofollow`, and `robots.txt` disallows everything.
+
+## Projects
+
+`src/lib/projects.ts` registers each project as `{ id, name, apiBase, secretEnv }`. The panel signs every request to a project's content API with the secret in `secretEnv`, which must be one of that project's `ADMIN_API_SECRETS`. A project whose secret isn't set isn't registered, and secrets are set only in Production, so preview deployments manage nothing.
+
+`src/lib/admin-contract.ts` is a byte-for-byte copy of the site's (its header names the site commit). Change the site's copy first, then copy it here; the known-answer test in `tests/unit/admin-contract.test.ts` fails if the two disagree. `src/lib/project-api.ts` is the signed client.
+
+## Pages
+
+| Route                              | What it shows                                                        |
+| ---------------------------------- | -------------------------------------------------------------------- |
+| `/`                                | Every registered project                                             |
+| `/p/[project]`                     | The project's sections and flags, from its manifest                  |
+| `/p/[project]/[section]`           | The section's editor, built from the layout in the manifest          |
+| `/p/[project]/[section]/revisions` | The section's history, a page at a time, with restore                |
+| `/p/[project]/flags/[flag]`        | Everything marked with a flag the manifest lists, like assumed facts |
+
+The editor (`src/editor/`) is the site's in-site editor, ported. Saves and restores are Server Actions that check the owner session, then call the project's API; the project validates, versions and publishes.
+
+### Uploads
+
+The editor's upload button reads each upload kind's rules (types, size, path prefix) from the project's manifest. Uploads go through `/p/[project]/upload`, which checks the owner session and forwards the request, signed and unchanged, to the project: a Vercel Blob client-token request to its `POST /uploads/token` (the browser then uploads straight to the project's own Blob store, so the panel never holds its storage credentials), or, in local fixture mode, the file itself to its `POST /uploads`. A project's refusal comes back as `{ error }`.
+
+## Local development
+
+Against the site, run it on :3000 with fixture content and `ADMIN_API_SECRETS=dev-secret`, then the admin on :3001 with this in `.env.local`:
+
+```sh
+ADMIN_PROJECTS=[{"id":"site","name":"sherrao.tech (local)","apiBase":"http://localhost:3000/api/admin/v1","secretEnv":"PROJECT_SITE_SECRET"}]
+PROJECT_SITE_SECRET=dev-secret
+```
+
+Without the site, `pnpm fixture` serves a made-up project on :3301 that implements the contract in memory (`tests/fixture-project/`, the same one the tests use). Point `ADMIN_PROJECTS` at `http://localhost:3301/api/admin/v1` and start it with `FIXTURE_SECRETS=dev-secret`.
+
 ## Releases
 
 Commits follow Conventional Commits (checked by commitlint). On every push to `main`, release-please keeps a release PR up to date; merging it tags a release and merges it into `live`, the branch production deploys from.
