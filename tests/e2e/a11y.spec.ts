@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { resetFixtures } from "./projects";
 import { signInAs } from "./session";
 
@@ -50,4 +50,22 @@ test("list items can be reordered from the keyboard, keeping focus on the moved 
     await expect(page.getByRole("button", { name: "Move down: first co" })).toBeFocused();
     await expect(page.getByRole("group", { name: /^2\. first co/ })).toBeVisible();
     await expect(page.locator("[aria-live='polite']")).toHaveText("Moved first co to position 2 of 3.");
+});
+
+test("the keyboard focus ring on an upload circles its button, not the message under it", async ({ page }) => {
+    await page.goto("/p/fixture/profile");
+    await expect(page.locator("form.editor[data-hydrated]")).toBeVisible();
+    const resume = page.getByRole("group", { name: "Resume" });
+    // Tab from the URL field into the visually hidden file input: keyboard focus, so :focus-visible matches.
+    await resume.getByLabel("Resume PDF", { exact: true }).focus();
+    await page.keyboard.press("Tab");
+    await expect(resume.locator('input[type="file"]')).toBeFocused();
+
+    const outline = (locator: Locator) =>
+        locator.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return { style: style.outlineStyle, width: style.outlineWidth };
+        });
+    await expect.poll(() => outline(resume.locator("label.button"))).toEqual({ style: "solid", width: "3px" });
+    expect((await outline(resume.locator(".upload > p"))).style).toBe("none");
 });
