@@ -1,39 +1,43 @@
 schema: spec-driven
 
+# Shown to the AI when creating artifacts. AGENTS.md is the source of truth for
+# architecture and conventions; read it before writing any artifact.
 context: |
   Private content admin panel (admin.sherrao.tech) for the owner's projects, starting with sherrao.tech.
   It holds no project data: every read, save, restore and upload goes through each project's signed
   content API (/api/admin/v1, contract v1). The contract module src/lib/admin-contract.ts is a
   byte-for-byte copy of the site's; change it in the site first, then copy it here.
   Origin: the site repo's openspec change extract-content-admin.
+  Stack: Next.js 16 App Router (server components by default), React 19, TypeScript, Auth.js with
+  GitHub, Vitest, Playwright with axe. pnpm.
+  Hard rules (see AGENTS.md for the full list):
+  - Only the owner (ADMIN_GITHUB_ID) gets in. Every page, action and route checks requireOwner() itself.
+  - The panel stores no project content and holds no project storage credentials.
+  - A project that can't be used is shown as unavailable, never as a crash.
+  - Catch specific error classes only; never swallow an error into a default.
+  - Commits are Conventional Commits; feat/fix drive release-please.
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+rules:
+  proposal:
+    - Include a "Non-goals" section so scope is explicit.
+    - Name the capabilities (openspec/specs/<capability>) the change adds or modifies.
+    - Say whether the change needs a contract change in the site first.
+  design:
+    - Reference existing files and modules to reuse before proposing new ones.
+    - Call out any change to who can sign in, what the panel sends to a project, or what it trusts from one.
+  specs:
+    - Give each requirement a scenario for an unavailable or malformed project as well as the happy path.
+  tasks:
+    - Each task names the files it touches and ends with a "Verify:" step.
+    - Include tasks for unit tests of lib logic, Playwright (with axe for UI) for user-visible flows, and updating AGENTS.md if a route, module, folder or convention is added.
+    - Final task runs pnpm lint, pnpm format:check, pnpm test, pnpm build and pnpm test:e2e.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Check off each task in tasks.md in the same commit as the code that completes it.
+      - If the plan needs to change, update the artifacts (/opsx:update) instead of drifting from them.
+  archive:
+    guidance:
+      - Archive only after the implementation has merged to main.
+      - Leave tasks that need a human (e.g. manual QA) unchecked and flag them rather than marking them done.
