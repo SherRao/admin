@@ -31,6 +31,25 @@ const unavailable = async (promise: Promise<unknown>) => {
     return error as ProjectUnavailableError;
 };
 
+/** The first field marked with this kind anywhere in a manifest, for tests that break one on purpose. */
+const findField = (value: unknown, kind: string): Record<string, unknown> | undefined => {
+    if (Array.isArray(value)) {
+        for (const item of value) {
+            const found = findField(item, kind);
+            if (found) return found;
+        }
+        return undefined;
+    }
+    if (typeof value !== "object" || value === null) return undefined;
+    const node = value as Record<string, unknown>;
+    if (node.kind === kind) return node;
+    for (const item of Object.values(node)) {
+        const found = findField(item, kind);
+        if (found) return found;
+    }
+    return undefined;
+};
+
 describe("the project client", () => {
     it("reads the manifest with a signed request", async () => {
         const { api, fixture } = setup();
@@ -83,6 +102,44 @@ describe("the project client", () => {
         expect((await unavailable(shapeless.manifest())).reason).toBe("invalid");
         const down = projectApi(project, { env, fetch: async () => new Response("Bad gateway", { status: 502 }) });
         expect((await unavailable(down.manifest())).reason).toBe("unreachable");
+    });
+
+    it("marks a manifest the editor couldn't draw invalid", async () => {
+        /** The fixture's own manifest, with one change, answered as the project would. */
+        const changed = async (change: (body: Record<string, unknown>) => void) => {
+            const body = structuredClone(await setup().api.manifest()) as unknown as Record<string, unknown>;
+            change(body);
+            return projectApi(project, { env, fetch: async () => Response.json(body) });
+        };
+        const invalid = async (change: (body: Record<string, unknown>) => void) =>
+            (await unavailable((await changed(change)).manifest())).reason;
+
+        // A section title the page would render as itself, not as text.
+        expect(
+            await invalid((body) => ((body.sections as Record<string, unknown>[])[0].title = { text: "Profile" })),
+        ).toBe("invalid");
+        // An upload kind the button would ask for its types.
+        expect(
+            await invalid((body) => delete (body.uploads as Record<string, Record<string, unknown>>).resume.types),
+        ).toBe("invalid");
+        // A list the Add button would copy `empty` from.
+        expect(await invalid((body) => delete findField(body, "list")?.empty)).toBe("invalid");
+        // A save that's off with no reason to show.
+        expect(await invalid((body) => (body.saving = { enabled: false }))).toBe("invalid");
+        // A flag the nav would link by key, with a title that isn't text.
+        expect(await invalid((body) => ((body.flags as Record<string, unknown>[])[0].title = 42))).toBe("invalid");
+    });
+
+    it("leaves a field kind the editor doesn't know to the project", async () => {
+        const body = structuredClone(await setup().api.manifest()) as unknown as Record<string, unknown>;
+        const sections = body.sections as Record<string, unknown>[];
+        (sections[0].fields as Record<string, unknown>[]).push({ kind: "multiselect", key: "tags", label: "Tags" });
+        const api = projectApi(project, { env, fetch: async () => Response.json(body) });
+        expect((await api.manifest()).sections[0].fields).toContainEqual({
+            kind: "multiselect",
+            key: "tags",
+            label: "Tags",
+        });
     });
 
     it("doesn't follow redirects with a signed request", async () => {
