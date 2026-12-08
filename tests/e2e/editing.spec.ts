@@ -223,6 +223,14 @@ test("restoring the previous revision brings back the earlier headline and keeps
     expect((await stored(request, "profile")).headline).toMatchObject({ lead: a });
 });
 
+test("a restored value the panel didn't write doesn't claim anything was restored", async ({ page }) => {
+    for (const query of ["restored=0", "restored=nope", "restored="]) {
+        await page.goto(`/p/fixture/profile/revisions?${query}`);
+        await expect(page.getByRole("heading", { name: "Profile history" })).toBeVisible();
+        await expect(page.getByRole("status"), query).toHaveCount(0);
+    }
+});
+
 test("history shows a page of versions at a time", async ({ page }) => {
     await openEditor(page, "/p/fixture/events");
     const place = page.getByRole("group", { name: /^1\. / }).getByLabel("Place");
