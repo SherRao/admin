@@ -151,6 +151,22 @@ describe("the upload relay", () => {
         expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
     });
 
+    it("refuses a file bigger than any kind the project accepts, before forwarding it", async () => {
+        // The fixture's largest kind takes 10 MB, so an 11 MB file can't be one of them.
+        const huge = new File([new Uint8Array(11 * 1024 * 1024)], "huge.pdf", { type: "application/pdf" });
+        const res = await relay(multipart("resume", huge));
+        expect(res.status).toBe(413);
+        expect(await res.json()).toEqual({ error: "That file is larger than the 10 MB this project accepts." });
+        expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
+    });
+
+    it("refuses a token request too big to be one", async () => {
+        const res = await relay(JSON.stringify({ payload: "x".repeat(17 * 1024) }), "application/json");
+        expect(res.status).toBe(413);
+        expect(await res.json()).toEqual({ error: "That upload request is too large." });
+        expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
+    });
+
     it("refuses anything but a token request or a multipart form", async () => {
         const res = await relay("hello", "text/plain");
         expect(res.status).toBe(415);

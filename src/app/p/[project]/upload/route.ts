@@ -1,3 +1,4 @@
+import type { Manifest } from "@/lib/admin-contract";
 import { NotOwnerError } from "@/lib/owner";
 import { isRejection, ProjectUnavailableError, projectApi } from "@/lib/project-api";
 import { findProject } from "@/lib/projects";
@@ -15,9 +16,33 @@ import { requireOwner } from "@/lib/require-owner";
  * A success is passed on as the project sent it. A refusal (`{ ok: false, message, fieldErrors }`) becomes
  * `{ error }` with the project's status, which is what the editor's upload button reads, as it did from the site's
  * own upload route. Uploading doesn't change content: saving the section publishes the URL.
+ *
+ * A request far too big for any of the project's kinds is refused here, so it isn't buffered on the way through. That
+ * check is coarse: the kind is inside the form, so the ceiling is the largest kind's, plus room for the form's
+ * framing, and the project still checks the file itself.
  */
 const fail = (status: number, error: string) =>
     Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+
+/** Room for a multipart form's boundaries and headers, around the file itself. */
+const FORM_HEADROOM = 8 * 1024;
+
+/** A Blob client-token request is a small JSON document, whatever its file. */
+const TOKEN_LIMIT = 16 * 1024;
+
+const largestKind = (uploads: Manifest["uploads"]) =>
+    Math.max(0, ...Object.values(uploads).map((rule) => rule.maxBytes));
+
+const tooLarge = (bytes: number) =>
+    bytes > 0
+        ? `That file is larger than the ${Math.round(bytes / 1024 / 1024)} MB this project accepts.`
+        : "This project doesn't accept uploads.";
+
+/** The size the request declares, if it declares one: a browser always does for a form or a JSON body. */
+const declaredSize = (request: Request) => {
+    const size = Number(request.headers.get("Content-Length"));
+    return Number.isFinite(size) && size > 0 ? size : null;
+};
 
 export const POST = async (request: Request, { params }: { params: Promise<{ project: string }> }) => {
     try {
@@ -38,10 +63,23 @@ export const POST = async (request: Request, { params }: { params: Promise<{ pro
     let answer;
     try {
         // Only to a project the panel can edit: not one on another contract version.
-        await api.manifest();
-        answer = isToken
-            ? await api.uploadToken(await request.text())
-            : await api.upload(new Uint8Array(await request.arrayBuffer()), type);
+        const manifest = await api.manifest();
+        if (isToken) {
+            const declared = declaredSize(request);
+            if (declared !== null && declared > TOKEN_LIMIT) return fail(413, "That upload request is too large.");
+            const body = await request.text();
+            if (new TextEncoder().encode(body).byteLength > TOKEN_LIMIT) {
+                return fail(413, "That upload request is too large.");
+            }
+            answer = await api.uploadToken(body);
+        } else {
+            const ceiling = largestKind(manifest.uploads) + FORM_HEADROOM;
+            const declared = declaredSize(request);
+            if (declared !== null && declared > ceiling) return fail(413, tooLarge(ceiling - FORM_HEADROOM));
+            const bytes = new Uint8Array(await request.arrayBuffer());
+            if (bytes.byteLength > ceiling) return fail(413, tooLarge(ceiling - FORM_HEADROOM));
+            answer = await api.upload(bytes, type);
+        }
     } catch (error) {
         if (error instanceof ProjectUnavailableError) return fail(502, error.message);
         throw error;
