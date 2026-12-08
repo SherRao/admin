@@ -1,8 +1,9 @@
 import { loadProject, sectionLayout } from "@/lib/load-project";
+import { NotOwnerError } from "@/lib/owner";
 
 /**
  * A page's title: the section's (or the flag's) title and the project's name, from its manifest. Only for the owner;
- * anyone else, or a project that can't be read, gets the plain default.
+ * anyone else gets the plain default. A real fault (a broken registry, a bug here) is left to fail the page.
  */
 export const pageTitle = async (project: string, page?: { section?: string; flag?: string; suffix?: string }) => {
     try {
@@ -17,7 +18,8 @@ export const pageTitle = async (project: string, page?: { section?: string; flag
               : undefined;
         if (page && !title) return "Not found";
         return [title && `${title}${page?.suffix ?? ""}`, name].filter(Boolean).join(" · ");
-    } catch {
-        return "admin";
+    } catch (error) {
+        if (error instanceof NotOwnerError) return "admin";
+        throw error;
     }
 };

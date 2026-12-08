@@ -46,6 +46,12 @@ const when = new Intl.DateTimeFormat("en-CA", {
 });
 const format = (d: Date) => when.format(d);
 
+/** Whether the query names a restored revision the way the restore action writes it: a positive whole number. */
+const isRevisionId = (value: string | undefined) => {
+    const id = Number(value);
+    return Number.isSafeInteger(id) && id > 0;
+};
+
 const Revisions = async ({ params, searchParams }: Props) => {
     const { project, section } = await params;
     await ownerOrSignIn(projectHref(project, section, "revisions"));
@@ -76,7 +82,7 @@ const Revisions = async ({ params, searchParams }: Props) => {
                 </p>
                 <Link href={projectHref(project, section)}>Edit {title}</Link>
             </div>
-            {restored && (
+            {isRevisionId(restored) && (
                 <p role="status" className="notice">
                     Restored. It&apos;s live on the next page load.
                 </p>
