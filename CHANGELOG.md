@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.1.1](https://github.com/SherRao/admin/compare/v0.1.0...v0.1.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **editor:** ring only the upload button on keyboard focus ([#18](https://github.com/SherRao/admin/issues/18)) ([6f58f6e](https://github.com/SherRao/admin/commit/6f58f6e5130648a9f6f050cdc81a7f9cd0351fc6))
+* **project-api:** call a manifest the editor can't draw invalid ([#20](https://github.com/SherRao/admin/issues/20)) ([385bdcf](https://github.com/SherRao/admin/commit/385bdcf59b47a838540d6359e2471923eb886c49))
+* **revisions:** show the restore notice only for a restore the panel made ([#19](https://github.com/SherRao/admin/issues/19)) ([23ab93c](https://github.com/SherRao/admin/commit/23ab93c4b98e8eff062f97e687832010d0640670))
+* **title:** only fall back to the default title for a non-owner ([#27](https://github.com/SherRao/admin/issues/27)) ([4861b24](https://github.com/SherRao/admin/commit/4861b2466f3f25a208c62d31ecac50a3ce1ec0e0))
+* **uploads:** refuse a request too big for any of the project's kinds ([#21](https://github.com/SherRao/admin/issues/21)) ([17688e9](https://github.com/SherRao/admin/commit/17688e96cdcf8af6f2c02f8817a78e4ceb56351d))
+
+
+### Documentation
+
+* **agents:** add an agent guide and always use the pr template ([#29](https://github.com/SherRao/admin/issues/29)) ([d0fb4f3](https://github.com/SherRao/admin/commit/d0fb4f3ed8d8dcdf473c5bf2d7456b41437662c7))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump @playwright/test from 1.65.1 to 1.65.2 ([#25](https://github.com/SherRao/admin/issues/25)) ([944bfea](https://github.com/SherRao/admin/commit/944bfeaa1ffc40e6ae87a95167a317cf57ab75f2))
+* **deps:** bump @types/node from 26.6.6 to 26.6.11 ([#22](https://github.com/SherRao/admin/issues/22)) ([b0aeb85](https://github.com/SherRao/admin/commit/b0aeb85eedae2fce24f749af58a6b1e7c4c9026a))
+* **deps:** bump @types/react from 19.3.0 to 19.3.3 ([#26](https://github.com/SherRao/admin/issues/26)) ([e9db9b0](https://github.com/SherRao/admin/commit/e9db9b090c1f07921968b0b20f2288e596483805))
+* **deps:** bump next from 16.4.6 to 16.5.0 ([#24](https://github.com/SherRao/admin/issues/24)) ([4ec84f7](https://github.com/SherRao/admin/commit/4ec84f74e16db029d6a185974ae8ce97ec68ff48))
+* **deps:** bump oxlint from 1.95.0 to 1.96.0 ([#23](https://github.com/SherRao/admin/issues/23)) ([a8b352d](https://github.com/SherRao/admin/commit/a8b352d71a8855eb15ca0fe184147595f8461fc2))
+
+
+### Continuous Integration
+
+* **auto-assign:** run on pull_request instead of pull_request_target ([#30](https://github.com/SherRao/admin/issues/30)) ([b2324ef](https://github.com/SherRao/admin/commit/b2324efaf6bb0dd15d8d6a205deb9a4442846a6f))
+
 ## 0.1.0 (2026-12-03)
 
 
