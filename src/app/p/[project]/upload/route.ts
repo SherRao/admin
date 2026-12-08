@@ -17,7 +17,7 @@ import { requireOwner } from "@/lib/require-owner";
  * `{ error }` with the project's status, which is what the editor's upload button reads, as it did from the site's
  * own upload route. Uploading doesn't change content: saving the section publishes the URL.
  *
- * A request far too big for any of the project's kinds is refused here, so it isn't buffered on the way through. That
+ * A request too big for any of the project's kinds is refused here, and isn't read past the point it's too big. The
  * check is coarse: the kind is inside the form, so the ceiling is the largest kind's, plus room for the form's
  * framing, and the project still checks the file itself.
  */
@@ -35,13 +35,36 @@ const largestKind = (uploads: Manifest["uploads"]) =>
 
 const tooLarge = (bytes: number) =>
     bytes > 0
-        ? `That file is larger than the ${Math.round(bytes / 1024 / 1024)} MB this project accepts.`
+        ? `That file is larger than the ${+(bytes / 1024 / 1024).toFixed(2)} MB this project accepts.`
         : "This project doesn't accept uploads.";
 
-/** The size the request declares, if it declares one: a browser always does for a form or a JSON body. */
-const declaredSize = (request: Request) => {
-    const size = Number(request.headers.get("Content-Length"));
-    return Number.isFinite(size) && size > 0 ? size : null;
+/**
+ * The request's body, or null once it passes `limit` bytes. A declared size over the limit is refused unread, and an
+ * undeclared one is read only until it passes the limit, so a body too big is never held whole.
+ */
+const readCapped = async (request: Request, limit: number): Promise<Uint8Array | null> => {
+    if (Number(request.headers.get("Content-Length")) > limit) return null;
+    if (!request.body) return new Uint8Array();
+    const reader = request.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) {
+            await reader.cancel();
+            return null;
+        }
+        chunks.push(value);
+    }
+    const body = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+        body.set(chunk, offset);
+        offset += chunk.byteLength;
+    }
+    return body;
 };
 
 export const POST = async (request: Request, { params }: { params: Promise<{ project: string }> }) => {
@@ -65,20 +88,14 @@ export const POST = async (request: Request, { params }: { params: Promise<{ pro
         // Only to a project the panel can edit: not one on another contract version.
         const manifest = await api.manifest();
         if (isToken) {
-            const declared = declaredSize(request);
-            if (declared !== null && declared > TOKEN_LIMIT) return fail(413, "That upload request is too large.");
-            const body = await request.text();
-            if (new TextEncoder().encode(body).byteLength > TOKEN_LIMIT) {
-                return fail(413, "That upload request is too large.");
-            }
-            answer = await api.uploadToken(body);
+            const body = await readCapped(request, TOKEN_LIMIT);
+            if (!body) return fail(413, "That upload request is too large.");
+            answer = await api.uploadToken(new TextDecoder().decode(body));
         } else {
-            const ceiling = largestKind(manifest.uploads) + FORM_HEADROOM;
-            const declared = declaredSize(request);
-            if (declared !== null && declared > ceiling) return fail(413, tooLarge(ceiling - FORM_HEADROOM));
-            const bytes = new Uint8Array(await request.arrayBuffer());
-            if (bytes.byteLength > ceiling) return fail(413, tooLarge(ceiling - FORM_HEADROOM));
-            answer = await api.upload(bytes, type);
+            const largest = largestKind(manifest.uploads);
+            const body = await readCapped(request, largest + FORM_HEADROOM);
+            if (!body) return fail(413, tooLarge(largest));
+            answer = await api.upload(body, type);
         }
     } catch (error) {
         if (error instanceof ProjectUnavailableError) return fail(502, error.message);

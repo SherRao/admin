@@ -160,6 +160,28 @@ describe("the upload relay", () => {
         expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
     });
 
+    it("stops reading an undeclared body once it's too big, rather than holding it all", async () => {
+        let cancelled = false;
+        const endless = new ReadableStream<Uint8Array>({
+            pull: (controller) => controller.enqueue(new Uint8Array(1024 * 1024)),
+            cancel: () => {
+                cancelled = true;
+            },
+        });
+        const res = await POST(
+            new Request("http://admin.test/p/fixture/upload", {
+                method: "POST",
+                body: endless,
+                headers: { "Content-Type": "multipart/form-data; boundary=x" },
+                duplex: "half",
+            } as RequestInit),
+            { params: Promise.resolve({ project: "fixture" }) },
+        );
+        expect(res.status).toBe(413);
+        expect(cancelled).toBe(true);
+        expect(fixture.received).toEqual([{ method: "GET", path: "/manifest", signed: true }]);
+    });
+
     it("refuses a token request too big to be one", async () => {
         const res = await relay(JSON.stringify({ payload: "x".repeat(17 * 1024) }), "application/json");
         expect(res.status).toBe(413);
