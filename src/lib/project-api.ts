@@ -57,6 +57,87 @@ const httpOrigin = (value: unknown) => {
     }
 };
 
+const isString = (v: unknown): v is string => typeof v === "string";
+
+/** A select's or variant's options: whatever it holds, every option needs a label to show. */
+const isOptions = (v: unknown) =>
+    Array.isArray(v) &&
+    v.every((o) => isObject(o) && isString(o.label) && (isString(o.value) || typeof o.value === "number"));
+
+const isFields = (v: unknown): boolean => Array.isArray(v) && v.every(isLayoutField);
+
+/**
+ * Whether a field is one the editor can draw. Only the parts the editor reads for that kind are checked; a kind this
+ * panel doesn't know is left alone, because the editor draws nothing for it. So a project can add a kind (as the
+ * contract did with multiselect and point) before the panel copies the contract again, and a field the editor would
+ * crash on is reported as "invalid" instead.
+ */
+const isLayoutField = (v: unknown): boolean => {
+    if (!isObject(v) || !isString(v.key) || !isString(v.kind)) return false;
+    const label = isString(v.label);
+    switch (v.kind) {
+        case "group":
+            return label && isFields(v.fields);
+        case "list":
+            // Adding an item copies `empty`, then focuses the first of `fields`.
+            return (
+                label &&
+                isString(v.item) &&
+                isString(v.summary) &&
+                isObject(v.empty) &&
+                isFields(v.fields) &&
+                (v.fields as unknown[]).length > 0
+            );
+        case "strings":
+            return label && isString(v.item);
+        case "select":
+            return label && isOptions(v.options);
+        case "variant": {
+            const options = v.options;
+            const optional = v.optional === undefined || (isObject(v.optional) && isString(v.optional.label));
+            // Choosing a shape copies its `empty`, then draws its fields.
+            return (
+                label &&
+                optional &&
+                isOptions(options) &&
+                (options as unknown[]).every((o) => isObject(o) && isFields(o.fields) && isObject(o.empty))
+            );
+        }
+        case "placeholder":
+            return label && (v.extra === undefined || isFields(v.extra));
+        case "text":
+        case "slug":
+        case "number":
+        case "checkbox":
+        case "upload":
+            return label;
+        default:
+            return true;
+    }
+};
+
+/** What the upload button reads from a kind's rules: its types, its size ceiling and its file name. */
+const isUploadRules = (v: unknown) =>
+    isObject(v) &&
+    Array.isArray(v.types) &&
+    v.types.every(isString) &&
+    isString(v.accept) &&
+    typeof v.maxBytes === "number" &&
+    Number.isFinite(v.maxBytes) &&
+    v.maxBytes > 0 &&
+    isString(v.prefix) &&
+    isObject(v.extensions) &&
+    Object.values(v.extensions).every(isString) &&
+    isString(v.wrongType);
+
+const isSectionLayout = (v: unknown) =>
+    isObject(v) && isString(v.key) && isString(v.title) && isString(v.description) && isFields(v.fields);
+
+const isFlag = (v: unknown) => isObject(v) && isString(v.key) && isString(v.title) && isString(v.description);
+
+/** A disabled save is shown with its reason, so a reason is required when saving is off. */
+const isSaving = (v: unknown) => isObject(v) && (v.enabled === true || (v.enabled === false && isString(v.reason)));
+
 /** The manifest, checked enough that the panel can rely on its shape, with the origin reduced to just an origin. */
 const readManifest = (project: Project, body: unknown): Manifest => {
     if (!isObject(body) || typeof body.contract !== "number") throw unavailable(project, "invalid", "no contract");
@@ -64,14 +145,15 @@ const readManifest = (project: Project, body: unknown): Manifest => {
     const origin = httpOrigin(isObject(body.project) ? body.project.origin : undefined);
     const ok =
         isObject(body.project) &&
-        typeof body.project.name === "string" &&
+        isString(body.project.name) &&
         origin &&
         Array.isArray(body.sections) &&
-        body.sections.every((s) => isObject(s) && typeof s.key === "string" && Array.isArray(s.fields)) &&
+        body.sections.every(isSectionLayout) &&
         isObject(body.uploads) &&
+        Object.values(body.uploads).every(isUploadRules) &&
         Array.isArray(body.flags) &&
-        isObject(body.saving) &&
-        typeof body.saving.enabled === "boolean" &&
+        body.flags.every(isFlag) &&
+        isSaving(body.saving) &&
         (body.uploadMode === "blob" || body.uploadMode === "local" || body.uploadMode === "off");
     if (!ok) throw unavailable(project, "invalid", "malformed manifest");
     const manifest = body as Manifest;
