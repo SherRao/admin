@@ -46,10 +46,10 @@ const when = new Intl.DateTimeFormat("en-CA", {
 });
 const format = (d: Date) => when.format(d);
 
-/** The revision id the restore action reported, if the query names one: the panel writes a positive whole number. */
-const restoredId = (value: string | undefined) => {
+/** Whether the query names a restored revision the way the restore action writes it: a positive whole number. */
+const isRevisionId = (value: string | undefined) => {
     const id = Number(value);
-    return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+    return Number.isSafeInteger(id) && id > 0;
 };
 
 const Revisions = async ({ params, searchParams }: Props) => {
@@ -62,7 +62,6 @@ const Revisions = async ({ params, searchParams }: Props) => {
     if (!layout) notFound();
     const { restored, error, page: pageParam } = await searchParams;
     const page = pageNumber(pageParam);
-    const restoredRevision = restoredId(restored);
     // The project reads one more than a page, to tell whether there are older versions.
     const listed = await readFrom(loaded, () =>
         loaded.api.revisions(section, { limit: PER_PAGE, offset: (page - 1) * PER_PAGE }),
@@ -83,7 +82,7 @@ const Revisions = async ({ params, searchParams }: Props) => {
                 </p>
                 <Link href={projectHref(project, section)}>Edit {title}</Link>
             </div>
-            {restoredRevision !== undefined && (
+            {isRevisionId(restored) && (
                 <p role="status" className="notice">
                     Restored. It&apos;s live on the next page load.
                 </p>
