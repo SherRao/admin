@@ -182,6 +182,12 @@ A change is done when:
 - Don't hand-edit `CHANGELOG.md`, `.release-please-manifest.json`, or the
   `version` in `package.json`; release-please owns them.
 
+## Preview deployments
+
+Vercel deploys only `live` automatically (`vercel.json`). To preview a pull
+request, the repository owner comments `/preview` on it
+(`.github/workflows/preview.yml`).
+
 ## OpenSpec
 
 Specs for shipped behavior live in `openspec/specs/<capability>/spec.md`.
