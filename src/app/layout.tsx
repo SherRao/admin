@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import { Geist } from "next/font/google";
 import Link from "next/link";
 import { signOutOwner } from "./actions";
 import "./admin.css";
+
+// The site's sans. Self-hosted at build time, so a page load asks no other host for it.
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
     title: { template: "%s · admin", default: "admin" },
@@ -11,7 +15,7 @@ export const metadata: Metadata = {
 
 /** The panel's shell: a way home and sign-out. Pages check the owner session themselves. */
 const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
-    <html lang="en">
+    <html lang="en" className={sans.variable}>
         <body>
             <div className="admin">
                 <a className="skip" href="#main">

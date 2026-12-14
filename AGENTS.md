@@ -31,7 +31,8 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
 ## Architecture
 
 - `src/app/`: App Router pages. `/` lists projects. `p/[project]` shows the
-  project's sections and flags, and its `layout.tsx` is the shell.
+  project's sections and flags, and its `layout.tsx` is the shell, with
+  `NavLink.tsx` marking the current page in its sidebar.
   `p/[project]/[section]` is the editor, `[section]/revisions` the history
   with restore, `flags/[flag]` the fields marked with a flag. `title.ts` holds
   page titles and `Unavailable.tsx` the unavailable-project view.
@@ -92,7 +93,7 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
   shape the panel writes (`pageNumber`, the restore id). Request bodies are
   read with a limit, never whole and unbounded.
 - **Server components by default.** Use `"use client"` only where state is
-  needed (the editor).
+  needed (the editor) or the browser's URL (`NavLink`).
 - **Style.** `export const` arrow functions. Default exports only where Next
   requires them (`page`, `layout`, `not-found`, `robots`). React component
   files are PascalCase (`FieldView.tsx`); other modules are kebab-case
@@ -182,6 +183,12 @@ A change is done when:
 - Don't hand-edit `CHANGELOG.md`, `.release-please-manifest.json`, or the
   `version` in `package.json`; release-please owns them.
 
+## Preview deployments
+
+Vercel deploys only `live` automatically (`vercel.json`). To preview a pull
+request, the repository owner comments `/preview` on it
+(`.github/workflows/preview.yml`).
+
 ## OpenSpec
 
 Specs for shipped behavior live in `openspec/specs/<capability>/spec.md`.
@@ -248,3 +255,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

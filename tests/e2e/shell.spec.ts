@@ -52,3 +52,19 @@ test("an unknown project or section is not found", async ({ page }) => {
         await expect(page.getByRole("heading", { level: 1, name: "Not found" }), path).toBeVisible();
     }
 });
+
+test("the project navigation marks where you are", async ({ page }) => {
+    await page.goto("/p/fixture");
+    const nav = page.getByRole("navigation", { name: "Project" });
+    const current = nav.locator("[aria-current]");
+    await expect(current).toHaveText("Fixture site");
+
+    await nav.getByRole("link", { name: "Panels", exact: true }).click();
+    await expect(current).toHaveText("Panels");
+    await expect(current).toHaveAttribute("aria-current", "page");
+
+    // A page under a section still marks the section, without claiming to be it.
+    await page.goto("/p/fixture/panels/revisions");
+    await expect(current).toHaveText("Panels");
+    await expect(current).toHaveAttribute("aria-current", "true");
+});

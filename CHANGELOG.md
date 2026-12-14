@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/SherRao/admin/compare/v0.1.1...v0.2.0) (2026-12-14)
+
+
+### Features
+
+* **projects:** redesign the panel and mark the current page ([#33](https://github.com/SherRao/admin/issues/33)) ([0328167](https://github.com/SherRao/admin/commit/0328167fd1f697c21f653b8927f5d0d567cbfc0b))
+
+
+### Continuous Integration
+
+* **previews:** deploy previews on demand with a /preview comment ([#31](https://github.com/SherRao/admin/issues/31)) ([17c7d6c](https://github.com/SherRao/admin/commit/17c7d6c2246ba1ae4dc06a7dde9922deb9e4c6c7))
+
 ## [0.1.1](https://github.com/SherRao/admin/compare/v0.1.0...v0.1.1) (2026-12-08)
 
 
