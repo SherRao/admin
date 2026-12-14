@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { loadProject, projectHref } from "@/lib/load-project";
 import { ownerOrSignIn } from "../../_owner";
+import { NavLink } from "./NavLink";
 
 type Props = { children: React.ReactNode; params: Promise<{ project: string }> };
 
@@ -17,21 +17,21 @@ const ProjectNav = async ({ params }: Pick<Props, "params">) => {
     const { manifest } = loaded;
     return (
         <nav aria-label="Project" className="project-nav">
-            <Link href={projectHref(project)} className="project-name">
+            <NavLink href={projectHref(project)} className="project-name" exact>
                 {manifest.project.name}
-            </Link>
+            </NavLink>
             <ul>
                 {manifest.sections.map((s) => (
                     <li key={s.key}>
-                        <Link href={projectHref(project, s.key)}>{s.title}</Link>
+                        <NavLink href={projectHref(project, s.key)}>{s.title}</NavLink>
                     </li>
                 ))}
                 {manifest.flags.map((f) => (
                     <li key={f.key}>
-                        <Link href={projectHref(project, "flags", f.key)}>{f.title}</Link>
+                        <NavLink href={projectHref(project, "flags", f.key)}>{f.title}</NavLink>
                     </li>
                 ))}
-                <li>
+                <li className="view-site">
                     <a href={manifest.project.origin} target="_blank" rel="noopener noreferrer">
                         View site<span className="sr-only"> (opens in a new tab)</span>
                     </a>
@@ -42,12 +42,13 @@ const ProjectNav = async ({ params }: Pick<Props, "params">) => {
 };
 
 const ProjectLayout = ({ children, params }: Props) => (
-    <>
-        <Suspense fallback={null}>
+    <div className="project-shell">
+        {/* The fallback holds the sidebar's column, so the page doesn't shift when the manifest arrives. */}
+        <Suspense fallback={<div className="project-nav" />}>
             <ProjectNav params={params} />
         </Suspense>
-        {children}
-    </>
+        <div className="project-content">{children}</div>
+    </div>
 );
 
 export default ProjectLayout;

@@ -1,19 +1,24 @@
 /* The admin panel: plain, readable forms. Ported from the site's in-site panel (src/app/admin/admin.css). */
 .admin {
-    --a-bg: #faf8f5;
-    --a-ink: #1d1b1f;
-    --a-dim: #55505a;
-    --a-line: #d6d0c8;
+    --a-bg: #f7f5f2;
+    --a-ink: #1c1a1e;
+    --a-dim: #5c5761;
+    --a-line: #e4dfd7;
+    --a-control: #858089;
     --a-card: #ffffff;
-    --a-accent: #2350c8;
+    --a-soft: #efebe5;
+    --a-accent: #2b4fc4;
     --a-danger: #a3261b;
     --a-ok: #1d6b35;
+    --a-shadow: 0 1px 2px rgb(28 26 30 / 0.05), 0 4px 16px rgb(28 26 30 / 0.04);
+    --a-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     min-height: 100dvh;
     background: var(--a-bg);
     color: var(--a-ink);
-    font-family: system-ui, sans-serif;
-    font-size: 16px;
-    line-height: 1.5;
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
 }
 .admin *,
 .admin *::before,
@@ -22,10 +27,12 @@
 }
 body:has(.admin) {
     margin: 0;
-    background: #faf8f5;
+    background: #f7f5f2;
 }
 .admin a {
     color: var(--a-accent);
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
 }
 .admin :focus-visible {
     outline: 3px solid var(--a-accent);
@@ -59,102 +66,169 @@ body:has(.admin) {
     flex-wrap: wrap;
     align-items: center;
     gap: 12px 24px;
-    padding: 12px 24px;
+    height: 56px;
+    padding: 0 24px;
     border-bottom: 1px solid var(--a-line);
-    background: var(--a-card);
+    background: color-mix(in srgb, var(--a-card) 88%, transparent);
+    backdrop-filter: blur(8px);
     position: sticky;
     top: 0;
     z-index: 5;
 }
 .admin-head .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--a-ink);
     text-decoration: none;
 }
-.admin-head ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.admin-head .brand::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--a-ink);
 }
 .admin-head form {
     margin-left: auto;
 }
 
-.project-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 24px;
-    margin: 0 0 24px;
-    padding: 0 0 12px;
-    border-bottom: 1px solid var(--a-line);
-}
-.project-nav .project-name {
-    font-weight: 600;
-}
-.project-nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
 .admin main {
-    max-width: 860px;
+    max-width: 800px;
     margin: 0 auto;
-    padding: 24px 24px 120px;
+    padding: 32px 24px 120px;
+}
+.admin main:has(.project-nav) {
+    max-width: 1080px;
 }
 .admin main:focus {
     outline: none;
 }
+.project-content {
+    min-width: 0;
+}
+
+.project-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 24px;
+}
+.project-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.admin .project-nav a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: var(--a-dim);
+    text-decoration: none;
+}
+.admin .project-nav a.project-name {
+    color: var(--a-ink);
+    font-weight: 600;
+}
+.admin .project-nav a[aria-current] {
+    background: var(--a-soft);
+    color: var(--a-ink);
+    font-weight: 500;
+}
+.admin .project-nav .view-site a::after {
+    content: " \2197" / "";
+}
+
+@media (min-width: 900px) {
+    .project-shell:has(> .project-nav) {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 40px;
+        align-items: start;
+    }
+    .project-nav {
+        position: sticky;
+        top: 80px;
+        margin: 0;
+    }
+    .project-nav ul {
+        flex-direction: column;
+    }
+    .project-nav .view-site {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--a-line);
+    }
+}
+
 .admin h1 {
     font-size: 1.75rem;
-    margin: 8px 0 8px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 8px;
+    text-wrap: balance;
 }
 .admin h2 {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     margin: 0 0 4px;
 }
 .admin .lede,
 .admin .page-head p {
     color: var(--a-dim);
     margin: 0 0 12px;
+    max-width: 62ch;
+    text-wrap: pretty;
+}
+.admin .lede {
+    margin-bottom: 24px;
 }
 .admin .page-head {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .admin button,
 .admin .button {
     font: inherit;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
+    font-weight: 500;
     padding: 6px 12px;
     border: 1px solid var(--a-line);
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--a-card);
     color: var(--a-ink);
     cursor: pointer;
     display: inline-block;
+    transition:
+        transform 140ms var(--a-ease-out),
+        border-color 140ms ease,
+        background-color 140ms ease;
 }
-.admin button:hover:not(:disabled),
-.admin .button:hover {
-    border-color: var(--a-dim);
+.admin button:active:not(:disabled),
+.admin .button:active {
+    transform: scale(0.97);
 }
 .admin button:disabled {
     color: #8a848e;
     cursor: not-allowed;
 }
 .admin button.primary {
-    background: var(--a-accent);
-    border-color: var(--a-accent);
+    background: var(--a-ink);
+    border-color: var(--a-ink);
     color: #fff;
-    padding: 8px 20px;
-    font-weight: 600;
+    padding: 8px 24px;
+}
+.admin button.primary:disabled {
+    background: var(--a-soft);
+    border-color: var(--a-line);
+    color: #6f6a73;
 }
 .admin button.danger {
     color: var(--a-danger);
@@ -169,16 +243,61 @@ body:has(.admin) {
     display: grid;
     gap: 12px;
 }
+.admin .sections {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
 .admin .sections > li,
-.admin .revisions > li {
+.admin .revisions > li,
+.admin .assumed li {
     background: var(--a-card);
     border: 1px solid var(--a-line);
-    border-radius: 8px;
-    padding: 16px;
+    border-radius: 12px;
+    box-shadow: var(--a-shadow);
+}
+.admin .sections > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 20px;
+    transition: border-color 140ms ease;
+}
+.admin .revisions > li {
+    padding: 18px 20px;
+}
+.admin .assumed li {
+    padding: 12px 16px;
 }
 .admin .sections p {
-    margin: 0 0 8px;
+    margin: 0 0 12px;
     color: var(--a-dim);
+}
+.admin .sections p:last-child {
+    margin-bottom: 0;
+}
+/* A card with a title link is one big target for it; its other links sit above. */
+.admin .sections h2 a {
+    color: var(--a-ink);
+    text-decoration: none;
+}
+.admin .sections h2 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+}
+.admin .sections h2 a:focus-visible {
+    outline: none;
+}
+.admin .sections h2 a:focus-visible::after {
+    outline: 3px solid var(--a-accent);
+    outline-offset: 2px;
+}
+.admin .sections > li > a {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    font-size: 0.9rem;
 }
 .admin .changes {
     margin: 4px 0 12px;
@@ -191,38 +310,89 @@ body:has(.admin) {
     gap: 12px;
     margin-top: 16px;
 }
-.admin .assumed li {
-    background: var(--a-card);
-    border: 1px solid var(--a-line);
-    border-radius: 8px;
-    padding: 10px 14px;
-}
 .admin .tag {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    display: inline-block;
+    margin-right: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--a-soft);
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--a-dim);
 }
 .admin .notice {
     color: var(--a-ok);
-    font-weight: 600;
+    font-weight: 500;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin button:hover:not(:disabled),
+    .admin .button:hover {
+        border-color: var(--a-control);
+    }
+    .admin button.primary:hover:not(:disabled) {
+        background: #35323a;
+    }
+    .admin a:hover {
+        text-decoration-color: currentColor;
+    }
+    .admin .project-nav a:hover {
+        background: var(--a-soft);
+        color: var(--a-ink);
+    }
+    .admin .sections > li:has(h2 a):hover {
+        border-color: var(--a-control);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin button,
+    .admin .button {
+        transition-property: border-color, background-color;
+    }
+    .admin button:active:not(:disabled),
+    .admin .button:active {
+        transform: none;
+    }
 }
 
 /* ---------- the editor ---------- */
 .editor fieldset {
     border: 1px solid var(--a-line);
-    border-radius: 8px;
+    border-radius: 12px;
     margin: 0 0 16px;
-    padding: 12px 16px 4px;
+    padding: 18px 20px 6px;
     background: var(--a-card);
+    box-shadow: var(--a-shadow);
     min-width: 0;
 }
 .editor fieldset fieldset {
-    background: var(--a-bg);
+    background: color-mix(in srgb, var(--a-bg) 60%, var(--a-card));
+    box-shadow: none;
+    border-radius: 10px;
+    padding: 14px 16px 4px;
 }
+/* Floated, a legend is a heading inside its box rather than a label cut into the border. */
 .editor legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 0;
     font-weight: 600;
-    padding: 0 6px;
+}
+.editor legend + * {
+    clear: both;
+}
+.editor fieldset.item > legend {
+    width: auto;
+    max-width: 100%;
+    line-height: 30px;
+}
+.editor fieldset.item > .item-controls {
+    float: right;
+    clear: none;
+}
+.editor fieldset.item > .item-controls + * {
+    clear: both;
 }
 .editor .list > ol {
     list-style: none;
@@ -237,7 +407,11 @@ body:has(.admin) {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 8px;
+    margin: 0 0 12px;
+}
+.editor .item-controls button {
+    font-size: 0.8rem;
+    padding: 4px 10px;
 }
 .editor .list > button {
     margin: 0 0 12px;
@@ -268,10 +442,10 @@ body:has(.admin) {
 .editor select {
     font: inherit;
     width: 100%;
-    padding: 6px 8px;
-    border: 1px solid #8a848e;
-    border-radius: 6px;
-    background: #fff;
+    padding: 7px 10px;
+    border: 1px solid var(--a-control);
+    border-radius: 8px;
+    background: var(--a-card);
     color: var(--a-ink);
 }
 .editor input[type="checkbox"] {
@@ -311,7 +485,7 @@ body:has(.admin) {
 }
 .editor .upload .preview {
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 8px;
     border: 1px solid var(--a-line);
 }
 .editor .file-input {
@@ -325,8 +499,8 @@ body:has(.admin) {
     outline-offset: 2px;
 }
 .editor .error-summary {
-    border: 3px solid var(--a-danger);
-    border-radius: 8px;
+    border: 2px solid var(--a-danger);
+    border-radius: 12px;
     padding: 12px 16px;
     margin: 0 0 20px;
     background: #fff;
@@ -349,8 +523,10 @@ body:has(.admin) {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 12px 0;
-    background: var(--a-bg);
+    z-index: 3;
+    padding: 14px 0;
+    background: color-mix(in srgb, var(--a-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
     border-top: 1px solid var(--a-line);
 }
 .editor .status {
