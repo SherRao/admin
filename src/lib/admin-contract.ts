@@ -1,6 +1,6 @@
-// Copied byte-for-byte from the site repo (SherRao/Website), src/lib/admin-contract.ts at commit
-// ad9003c6a95150af5dff93c125b46fae14f3cf43 (main). Everything below this header is that file,
-// unchanged. Don't edit it here: change the site's copy first, then copy it again and update this header.
+// Shared content API contract. Owned by SherRao/admin (src/lib/admin-contract.ts): change it there, never in a copy.
+// Every copy in the owner's repos is byte-for-byte identical, header included. To change it: edit SherRao/admin's
+// copy, then copy the whole file to each repo and update its pinned hash in tests/unit/admin-contract.test.ts.
 /**
  * The content API contract between a site and the admin app (openspec/changes/extract-content-admin). The admin app
  * keeps a byte-for-byte copy of this file, so it imports nothing but Node's crypto: no site types, no site config.

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { resetFixtures, stored, storeUnchecked } from "./projects";
 import { openEditor, signInAs } from "./session";
@@ -276,6 +277,121 @@ test("a section that was never saved opens empty, and the first save creates it"
     await page.locator("#f-intro").fill("new intro");
     await save(page);
     expect(await stored(request, "profile")).toMatchObject({ name: "new name", headline: { lead: "new lead" } });
+});
+
+type Photos = { stagePhotos: { caption: string; tags?: string[]; focus?: { x: number; y: number } }[] };
+
+test("a stage photo's tags and focus point are set from the keyboard, saved, and shown after a reload", async ({
+    page,
+    request,
+}) => {
+    await openEditor(page, "/p/fixture/events");
+    const photo = page.getByRole("group", { name: /^2\. closing/ });
+    // Tick speaker, then crowd: they're saved in the options' order.
+    await photo.getByRole("checkbox", { name: "Speaker" }).focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(photo.getByRole("checkbox", { name: "Crowd" })).toBeFocused();
+    await page.keyboard.press("Space");
+    // Past the other two boxes, the point's number boxes come next: the image is only a mouse shortcut.
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(photo.getByLabel("Across (x, %)")).toBeFocused();
+    await page.keyboard.type("25.5");
+    await page.keyboard.press("Tab");
+    await expect(photo.getByLabel("Down (y, %)")).toBeFocused();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("75");
+    // And the first photo's point is cleared.
+    await page
+        .getByRole("group", { name: /^1\. opening/ })
+        .getByRole("button", { name: "Clear point for Focus point" })
+        .focus();
+    await page.keyboard.press("Enter");
+
+    const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
+        .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+
+    await page.getByRole("button", { name: "Save", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+
+    const { stagePhotos } = await stored<Photos>(request, "events");
+    expect(stagePhotos[1]).toMatchObject({ tags: ["crowd", "speaker"], focus: { x: 25.5, y: 75 } });
+    expect(stagePhotos[0].focus).toBeUndefined();
+    expect(stagePhotos[0].tags).toEqual(["crowd"]);
+
+    await openEditor(page, "/p/fixture/events");
+    const again = page.getByRole("group", { name: /^2\. closing/ });
+    await expect(again.getByRole("checkbox", { name: "Crowd" })).toBeChecked();
+    await expect(again.getByRole("checkbox", { name: "Stage" })).not.toBeChecked();
+    await expect(again.getByRole("checkbox", { name: "Speaker" })).toBeChecked();
+    await expect(again.getByLabel("Across (x, %)")).toHaveValue("25.5");
+    await expect(again.getByLabel("Down (y, %)")).toHaveValue("75");
+});
+
+test("clicking a stage photo sets its focus point as percentages across and down", async ({ page, request }) => {
+    await openEditor(page, "/p/fixture/events");
+    const photo = page.getByRole("group", { name: /^3\. awards/ });
+    const image = photo.locator(".point-image img");
+    // A quarter across and halfway down the 240 by 160 image (give or take a pixel of rounding).
+    await image.click({ position: { x: 60, y: 80 } });
+    const across = photo.getByLabel("Across (x, %)");
+    await expect(across).not.toHaveValue("");
+    const x = Number(await across.inputValue());
+    const y = Number(await photo.getByLabel("Down (y, %)").inputValue());
+    expect(Math.abs(x - 25)).toBeLessThanOrEqual(1);
+    expect(Math.abs(y - 50)).toBeLessThanOrEqual(1);
+    await save(page);
+    expect((await stored<Photos>(request, "events")).stagePhotos[2].focus).toEqual({ x, y });
+});
+
+test("a stored tag that isn't an option is shown ticked, and unticking it lets the save through", async ({
+    page,
+    request,
+}) => {
+    const events = await stored<Photos>(request, "events");
+    events.stagePhotos[2].tags = ["stage", "retired"];
+    await storeUnchecked(request, "events", events);
+    await openEditor(page, "/p/fixture/events");
+    const photo = page.getByRole("group", { name: /^3\. awards/ });
+    const retired = photo.getByRole("checkbox", { name: /retired/ });
+    await expect(retired).toBeChecked();
+    await retired.focus();
+    await page.keyboard.press("Space");
+    await expect(retired).not.toBeChecked();
+    await save(page);
+    expect((await stored<Photos>(request, "events")).stagePhotos[2].tags).toEqual(["stage"]);
+});
+
+test("a save's warning is shown beside its field, kept by a failed save and cleared by the next good one", async ({
+    page,
+    request,
+}) => {
+    await openEditor(page, "/p/fixture/events");
+    const caption = page.locator("#f-stagePhotos-1-caption");
+    const warning = page.locator("#f-stagePhotos-1-caption-warning");
+    await caption.fill("tbd");
+    await save(page);
+    await expect(warning).toHaveText("This caption looks like a placeholder. It's live: check it.");
+    await expect(caption).toHaveAttribute("aria-describedby", /f-stagePhotos-1-caption-warning/);
+    // The save went through with its warning.
+    expect((await stored<Photos>(request, "events")).stagePhotos[1].caption).toBe("tbd");
+
+    await page.locator("#f-stagePhotos-0-alt").fill("");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Nothing was saved" })).toBeVisible();
+    await expect(warning).toBeVisible();
+
+    await page.locator("#f-stagePhotos-0-alt").fill("a full room");
+    await caption.fill("closing");
+    await save(page);
+    await expect(warning).toHaveCount(0);
+    await expect(caption).not.toHaveAttribute("aria-describedby", /warning/);
 });
 
 test.describe("unsaved changes", () => {

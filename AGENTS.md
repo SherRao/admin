@@ -54,9 +54,8 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
     - `load-project.ts`: `loadProject` (a project, its client and manifest,
       cached per request), `readFrom` (a later read that may find the project
       unavailable), `sectionLayout` and `projectHref`.
-    - `admin-contract.ts`: the contract types, signing and constants. A
-      **byte-for-byte copy** of the site's (SherRao/Website); its header names
-      the site commit it came from.
+    - `admin-contract.ts`: the contract types, signing and constants. This
+      repo **owns** it; its header says so (see "Shared admin contract").
     - `paging.ts`: page-number parsing for the history.
 - `src/editor/`: the section editor, ported from the site.
   `SectionEditor.tsx` is the form, `FieldView.tsx` draws a field by its
@@ -78,10 +77,9 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
 - **The panel holds no project data.** Reads and writes go through
   `projectApi`, signed with the project's secret. Don't cache project content,
   store it, or add storage credentials for a project.
-- **The contract is copied, not edited.** Don't change
-  `src/lib/admin-contract.ts` here. Change the site's copy first, then copy it
-  over whole and update the header's commit.
-  `tests/unit/admin-contract.test.ts` fails if the two disagree.
+- **The contract is owned here.** Change `src/lib/admin-contract.ts` in this
+  repo and nowhere else (see "Shared admin contract"). The pinned hash in
+  `tests/unit/admin-contract.test.ts` must match it.
 - **Catch only the errors you mean.** Catch a specific class
   (`NotOwnerError`, `ProjectUnavailableError`) and rethrow everything else.
   Never `catch {}` and return a default: that turns a broken registry or a bug
@@ -111,9 +109,10 @@ Before writing anything new, look for what already exists: a helper in
 - **Placement.** Routes in `src/app/` load the project and compose. Talking to
   a project goes in `project-api.ts`. Shared logic with no React goes in
   `src/lib/`. Editor UI goes in `src/editor/`.
-- **A new field kind** needs the site's contract to have it first. Then add it
-  to `FieldView.tsx`, `form-state.ts` if it holds a new shape of value, and
-  `isLayoutField` in `project-api.ts`, so a malformed one is `invalid`.
+- **A new field kind** goes into `admin-contract.ts` here, with its editor
+  support (`FieldView.tsx`, `form-state.ts` if it holds a new shape of value,
+  and `isLayoutField` in `project-api.ts`, so a malformed one is `invalid`).
+  The panel ships before any project's layout uses it.
 - **Dependencies.** Prefer what's already installed. A new runtime dependency
   needs a reason in the PR's Implementation Notes.
 - **Scope.** Do what the task asks. Don't reformat, rename or refactor
@@ -263,3 +262,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Shared admin contract
+
+`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, Website-day-job, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it.

@@ -100,6 +100,51 @@ group("clean", () => {
             p: { needed: false, details: "d", tags: [] },
         });
     });
+    group("multiselect", () => {
+        const tags: Field[] = [
+            {
+                kind: "multiselect",
+                key: "tags",
+                label: "Tags",
+                options: [
+                    { value: "a", label: "A" },
+                    { value: "b", label: "B" },
+                    { value: "c", label: "C" },
+                ],
+            },
+        ];
+
+        it("saves the chosen values in the options' order, without duplicates", () => {
+            expect(clean(tags, { tags: ["c", "a", "c"] })).toEqual({ tags: ["a", "c"] });
+        });
+
+        it("saves [] when none is chosen or nothing is stored", () => {
+            expect(clean(tags, { tags: [] })).toEqual({ tags: [] });
+            expect(clean(tags, {})).toEqual({ tags: [] });
+        });
+
+        it("keeps a stored value that isn't an option, after the options", () => {
+            expect(clean(tags, { tags: ["old", "b", "old"] })).toEqual({ tags: ["b", "old"] });
+        });
+    });
+
+    group("point", () => {
+        const focus: Field[] = [{ kind: "point", key: "focus", label: "Focus", image: "src" }];
+
+        it("leaves an unset point out", () => {
+            expect(clean(focus, { src: "/a.jpg" })).toEqual({ src: "/a.jpg" });
+            expect(clean(focus, { src: "/a.jpg", focus: undefined })).toEqual({ src: "/a.jpg" });
+        });
+
+        it("saves a point as it is", () => {
+            expect(clean(focus, { focus: { x: 12.5, y: 80 } })).toEqual({ focus: { x: 12.5, y: 80 } });
+        });
+
+        it("keeps a stored value that isn't a valid point unchanged", () => {
+            expect(clean(focus, { focus: { x: 140, y: "top" } })).toEqual({ focus: { x: 140, y: "top" } });
+            expect(clean(focus, { focus: "centre" })).toEqual({ focus: "centre" });
+        });
+    });
 });
 
 group("describe", () => {

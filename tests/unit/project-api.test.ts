@@ -22,6 +22,8 @@ const setup = (options: Partial<FixtureOptions> = {}, clientEnv = env) => {
     return { fixture, api };
 };
 
+type Events = { stagePhotos: { caption: string }[] };
+
 const unavailable = async (promise: Promise<unknown>) => {
     const error = await promise.then(
         () => null,
@@ -124,6 +126,9 @@ describe("the project client", () => {
         ).toBe("invalid");
         // A list the Add button would copy `empty` from.
         expect(await invalid((body) => delete findField(body, "list")?.empty)).toBe("invalid");
+        // Checkboxes with no options to draw, and a point with no image to find.
+        expect(await invalid((body) => delete findField(body, "multiselect")?.options)).toBe("invalid");
+        expect(await invalid((body) => delete findField(body, "point")?.image)).toBe("invalid");
         // A save that's off with no reason to show.
         expect(await invalid((body) => (body.saving = { enabled: false }))).toBe("invalid");
         // A flag the nav would link by key, with a title that isn't text.
@@ -133,12 +138,12 @@ describe("the project client", () => {
     it("leaves a field kind the editor doesn't know to the project", async () => {
         const body = structuredClone(await setup().api.manifest()) as unknown as Record<string, unknown>;
         const sections = body.sections as Record<string, unknown>[];
-        (sections[0].fields as Record<string, unknown>[]).push({ kind: "multiselect", key: "tags", label: "Tags" });
+        (sections[0].fields as Record<string, unknown>[]).push({ kind: "slider", key: "volume", label: "Volume" });
         const api = projectApi(project, { env, fetch: async () => Response.json(body) });
         expect((await api.manifest()).sections[0].fields).toContainEqual({
-            kind: "multiselect",
-            key: "tags",
-            label: "Tags",
+            kind: "slider",
+            key: "volume",
+            label: "Volume",
         });
     });
 
@@ -169,6 +174,45 @@ describe("the project client", () => {
         const result = await api.save("profile", { ...data, name: "grace hopper" }, version);
         expect(result).toEqual({ ok: true, version: "2" });
         expect(fixture.stored("profile")).toMatchObject({ name: "grace hopper" });
+    });
+
+    it("keeps a save's warnings when they're a list of { path, message }, and the project sends none otherwise", async () => {
+        const { api, fixture } = setup();
+        const { data, version } = (await api.section("events")) as { data: Events; version: string };
+        const photos = data.stagePhotos.map((p, i) => (i === 1 ? { ...p, caption: "tbd" } : p));
+        const warned = await api.save("events", { ...data, stagePhotos: photos }, version);
+        expect(warned).toEqual({
+            ok: true,
+            version: "2",
+            warnings: [{ path: "stagePhotos.1.caption", message: expect.stringMatching(/placeholder/) }],
+        });
+        expect((fixture.stored("events") as Events).stagePhotos[1].caption).toBe("tbd");
+        expect(await api.save("events", data, "2")).toEqual({ ok: true, version: "3" });
+    });
+
+    it("drops warnings that aren't a list of { path, message }, and the save still succeeds", async () => {
+        for (const warnings of [
+            "check it",
+            [{ path: "name" }],
+            [{ path: 1, message: "x" }],
+            { path: "a", message: "b" },
+        ]) {
+            const fixture = createFixtureProject({ secrets: [SECRET] });
+            const api = projectApi(project, {
+                env,
+                fetch: async (input, init) => {
+                    const res = await fixture.handle(new Request(input as string, init));
+                    if (init?.method !== "PUT") return res;
+                    return Response.json({ ...((await res.json()) as object), warnings }, { status: res.status });
+                },
+            });
+            const { data, version } = (await api.section("profile")) as { data: object; version: string };
+            expect(await api.save("profile", { ...data, name: "grace hopper" }, version)).toEqual({
+                ok: true,
+                version: "2",
+            });
+            expect(fixture.stored("profile")).toMatchObject({ name: "grace hopper" });
+        }
     });
 
     it("passes on the project's refusals: a stale save and an invalid one", async () => {
