@@ -2,6 +2,7 @@ import {
     CONTRACT_VERSION,
     sign,
     type Body,
+    type FieldError,
     type Manifest,
     type Rejection,
     type RevisionsPage,
@@ -46,6 +47,9 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 export const isRejection = (v: unknown): v is Rejection =>
     isObject(v) && v.ok === false && typeof v.message === "string" && Array.isArray(v.fieldErrors);
+
+const isFieldErrors = (v: unknown): v is FieldError[] =>
+    Array.isArray(v) && v.every((e) => isObject(e) && typeof e.path === "string" && typeof e.message === "string");
 
 const httpOrigin = (value: unknown) => {
     if (typeof value !== "string") return null;
@@ -92,6 +96,12 @@ const isLayoutField = (v: unknown): boolean => {
             return label && isString(v.item);
         case "select":
             return label && isOptions(v.options);
+        case "multiselect":
+            // The checkboxes read each option's value and label.
+            return label && isOptions(v.options);
+        case "point":
+            // The control resolves the image's URL from this dot path.
+            return label && isString(v.image);
         case "variant": {
             const options = v.options;
             const optional = v.optional === undefined || (isObject(v.optional) && isString(v.optional.label));
@@ -217,7 +227,10 @@ export const projectApi = (project: Project, { fetch: send = fetch, env = proces
     /** A save or restore's result: a success, or the project's refusal as it sent it. */
     const change = <T extends { ok: true }>(answer: RawAnswer, isOk: (body: Record<string, unknown>) => boolean) => {
         if (answer.status === 200 && isObject(answer.body) && answer.body.ok === true && isOk(answer.body)) {
-            return answer.body as T;
+            // Warnings are shown beside fields, so only a list of { path, message } is kept. Anything else is
+            // dropped: the save itself still went through.
+            const { warnings, ...rest } = answer.body;
+            return (isFieldErrors(warnings) ? { ...rest, warnings } : rest) as T;
         }
         if (isRejection(answer.body)) return answer.body;
         throw unavailable(project, "invalid", `HTTP ${answer.status}`);

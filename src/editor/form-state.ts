@@ -57,6 +57,11 @@ const cleanField = (f: Field, v: Value, parent?: Obj): Value => {
             const picked = Object.fromEntries(option.fields.map((o) => [o.key, (v as Obj)[o.key]]));
             return { kind: option.value, ...(clean(option.fields, picked) as Obj) };
         }
+        case "multiselect":
+            return cleanMultiselect(f, v);
+        case "point":
+            // Unset is left out. Anything else, a valid point or a stored value that isn't one, is saved as it is.
+            return v == null ? undefined : v;
         case "placeholder": {
             const p = { ...((v as Obj) ?? {}) };
             for (const extra of f.extra ?? []) p[extra.key] = cleanField(extra, p[extra.key], p);
@@ -74,6 +79,18 @@ const cleanField = (f: Field, v: Value, parent?: Obj): Value => {
         default:
             return v;
     }
+};
+
+/**
+ * A multiselect's chosen values: the options' values in their order, without duplicates, then any chosen values that
+ * aren't options (kept so the owner can see and untick them), in the order they were stored. [] when none.
+ */
+export const cleanMultiselect = (f: Extract<Field, { kind: "multiselect" }>, v: Value): Value[] => {
+    const chosen: Value[] = Array.isArray(v) ? v : [];
+    const known = new Set<Value>(f.options.map((o) => o.value));
+    const inOrder = f.options.filter((o) => chosen.includes(o.value)).map((o) => o.value);
+    const unknown = [...new Set(chosen.filter((c) => !known.has(c)))];
+    return [...inOrder, ...unknown];
 };
 
 /** "Events › spurhacks 2025 › Name", for the error summary. */

@@ -50,6 +50,11 @@ The full list of Web Content Accessibility Guidelines can be found [here](https:
 - [ ] Yes.
       Impact: [Description]
 
+# Contract Changes
+<!-- REQUIRED -->
+<!-- src/lib/admin-contract.ts is owned by this repo and copied byte-for-byte into each project. -->
+- [ ] If this changes src/lib/admin-contract.ts: the panel supports any new field kind, and each consumer repo's copy and pin are updated in follow-up PRs.
+
 # Changes to Dependencies
 <!-- OPTIONAL -->
 <!-- Dependency additions, version changes, etc. -->

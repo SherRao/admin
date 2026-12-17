@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { Ctx } from "./context";
 import { afterMove, afterRemove } from "./errors";
 import type { Field } from "./fields";
-import { Fields } from "./FieldView";
+import { containerWarning, Fields } from "./FieldView";
 import { fieldId, getIn, pathKey, type Obj, type Path, type Value } from "./form-state";
-import { ErrorText } from "./inputs";
+import { ErrorText, WarningText } from "./inputs";
 
 /** Up, down and remove for one item in a list. */
 const ItemControls = ({
@@ -122,11 +122,12 @@ export const ListField = ({ field, path, ctx }: { field: Extract<Field, { kind: 
     const listId = fieldId(path);
     const error = ctx.errors[pathKey(path)];
     return (
-        <fieldset className="list" id={listId} tabIndex={-1}>
+        <fieldset className="list" id={listId} tabIndex={-1} aria-describedby={containerWarning(path, ctx)}>
             <legend>
                 {field.label} <span className="count">({items.length})</span>
             </legend>
             <ErrorText id={listId} text={error} />
+            <WarningText id={listId} text={ctx.warnings[pathKey(path)]} />
             <ol>
                 {items.map((item, i) => {
                     const name = String((item as Obj)?.[field.summary] || "") || `${field.item} ${i + 1}`;
@@ -180,15 +181,19 @@ export const StringsField = ({
     const { items, keys, move, remove, add } = useListOps(path, ctx);
     const listId = fieldId(path);
     return (
-        <fieldset className="list strings" id={listId} tabIndex={-1}>
+        <fieldset className="list strings" id={listId} tabIndex={-1} aria-describedby={containerWarning(path, ctx)}>
             <legend>{field.label}</legend>
             <ErrorText id={listId} text={ctx.errors[pathKey(path)]} />
+            <WarningText id={listId} text={ctx.warnings[pathKey(path)]} />
             <ol>
                 {items.map((item, i) => {
                     const name = String(item || "") || `${field.item} ${i + 1}`;
                     const itemPath = [...path, i];
                     const id = fieldId(itemPath);
                     const error = ctx.errors[pathKey(itemPath)];
+                    const warning = ctx.warnings[pathKey(itemPath)];
+                    const describedBy =
+                        [error && `${id}-error`, warning && `${id}-warning`].filter(Boolean).join(" ") || undefined;
                     return (
                         <li key={keys[i]} className="string-row">
                             <label htmlFor={id} className="sr-only">
@@ -201,7 +206,7 @@ export const StringsField = ({
                                 id={id}
                                 value={String(item ?? "")}
                                 aria-invalid={error ? true : undefined}
-                                aria-describedby={error ? `${id}-error` : undefined}
+                                aria-describedby={describedBy}
                                 onChange={(e) => ctx.set(itemPath, e.target.value)}
                             />
                             <ItemControls
@@ -214,6 +219,7 @@ export const StringsField = ({
                                 remove={remove}
                             />
                             <ErrorText id={id} text={error} />
+                            <WarningText id={id} text={warning} />
                         </li>
                     );
                 })}

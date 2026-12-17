@@ -28,3 +28,13 @@ export const afterMove = (from: number, to: number) => (i: number) => {
 
 /** Where each index goes when the item at `removed` is removed: later items move up one, and it's gone. */
 export const afterRemove = (removed: number) => (i: number) => (i === removed ? undefined : i > removed ? i - 1 : i);
+
+/**
+ * A save's warnings, by path, for showing beside their fields. Two warnings on one field are shown together. No
+ * warnings (or none sent) is an empty map, so a successful save without any clears the last save's.
+ */
+export const warningsByPath = (warnings: { path: string; message: string }[] = []): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const { path, message } of warnings) out[path] = out[path] ? `${out[path]} ${message}` : message;
+    return out;
+};

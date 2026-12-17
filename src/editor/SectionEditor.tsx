@@ -5,7 +5,7 @@ import type { Field } from "./fields";
 import { saveSection } from "@/app/actions";
 import type { UploadRules } from "@/lib/admin-contract";
 import type { Ctx, UploadMode } from "./context";
-import { remapListErrors } from "./errors";
+import { remapListErrors, warningsByPath } from "./errors";
 import { Fields } from "./FieldView";
 import { clean, describe, fieldId, pathKey, setIn, type Value } from "./form-state";
 import { useUnsavedGuard } from "./unsaved";
@@ -50,6 +50,8 @@ export const SectionEditor = ({
     const [errors, setErrors] = useState<Record<string, string>>(() =>
         Object.fromEntries(initialIssues.map((i) => [i.path, i.message])),
     );
+    /** The last successful save's warnings, by path. A failed save leaves them as they were. */
+    const [warnings, setWarnings] = useState<Record<string, string>>({});
     const [summary, setSummary] = useState<{ message: string; items: { path: string; message: string }[] } | null>(
         initialIssues.length
             ? { message: "The saved content doesn't pass its checks. Fix these fields and save.", items: initialIssues }
@@ -88,6 +90,7 @@ export const SectionEditor = ({
     const ctx: Ctx = {
         value,
         errors,
+        warnings,
         set: (path, v) => {
             setValue((old: Value) => setIn(old, path, v));
             edits.current += 1;
@@ -101,6 +104,10 @@ export const SectionEditor = ({
                 return Object.fromEntries(moved.map((e) => [e.path, e.message]));
             });
             setSummary((old) => old && { ...old, items: remap(old.items) });
+            setWarnings((old) => {
+                const moved = remap(Object.entries(old).map(([path, message]) => ({ path, message })));
+                return Object.fromEntries(moved.map((w) => [w.path, w.message]));
+            });
         },
         focusLater: (id) => (pendingFocus.current = id),
         announce: setAnnouncement,
@@ -120,12 +127,21 @@ export const SectionEditor = ({
             const result = await saveSection(project, section, data, version.current);
             if (result.ok) {
                 version.current = result.version;
+                const nextWarnings = warningsByPath(result.warnings);
+                const warned = Object.keys(nextWarnings).length;
+                setWarnings(nextWarnings);
                 setErrors({});
                 setSummary(null);
                 if (edits.current === editsAtSave) {
                     setValue(data);
                     setDirty(false);
-                    setStatus("Saved. It's live on the next page load.");
+                    setStatus(
+                        `Saved. It's live on the next page load.${
+                            warned
+                                ? ` ${warned === 1 ? "One field has" : `${warned} fields have`} a warning to look at.`
+                                : ""
+                        }`,
+                    );
                 } else {
                     // Keep what was typed while saving: it isn't in this save, so it's still unsaved.
                     setStatus("Saved, but you made changes while saving. Save again to keep them.");

@@ -467,6 +467,52 @@ body:has(.admin) {
     color: var(--a-danger);
     font-weight: 600;
 }
+.admin .field-warning {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #7a4a00;
+    font-weight: 600;
+}
+.editor .unsupported {
+    margin: 0;
+    color: var(--a-dim);
+}
+.editor .point-image {
+    position: relative;
+    justify-self: start;
+    line-height: 0;
+    margin: 0 0 8px;
+}
+.editor .point-image img {
+    display: block;
+    max-width: 100%;
+    object-fit: fill;
+    border: 1px solid var(--a-line);
+    border-radius: 4px;
+    cursor: crosshair;
+}
+.editor .point-marker {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--a-accent);
+    box-shadow: 0 0 0 1px var(--a-ink);
+    pointer-events: none;
+}
+.editor .point-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin: 0 0 12px;
+}
+.editor .point-inputs .field {
+    margin: 0;
+    width: 9rem;
+}
 .editor .string-row {
     display: grid;
     grid-template-columns: 1fr auto;

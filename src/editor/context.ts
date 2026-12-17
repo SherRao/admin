@@ -6,6 +6,8 @@ export type { UploadMode };
 export type Ctx = {
     value: Value;
     errors: Record<string, string>;
+    /** The last successful save's warnings, by path: fields the project thinks the owner should look at. */
+    warnings: Record<string, string>;
     set: (path: Path, v: Value) => void;
     /** Moves the errors under a list with its items after a move or remove (see remapListErrors). */
     remapErrors: (list: Path, to: (index: number) => number | undefined) => void;
