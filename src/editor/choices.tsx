@@ -63,6 +63,9 @@ export const MultiselectField = ({
 
 type Axis = "x" | "y";
 
+/** A typed coordinate as a number: NaN while its box is empty or holds something that isn't a number. */
+const parseCoordinate = (raw: string) => (raw.trim() === "" ? NaN : Number(raw));
+
 /**
  * A point on an image: click the image to set it, or type it as percentages across and down. Clear removes it. The
  * image is the field the layout's `image` dot path names. A stored value that isn't a point is kept until it's
@@ -90,14 +93,14 @@ export const PointField = ({
     const onType = (axis: Axis, raw: string) => {
         const next = { x: shown("x"), y: shown("y"), [axis]: raw };
         setDraft(next);
-        const other: Axis = axis === "x" ? "y" : "x";
-        const n = raw.trim() === "" ? NaN : Number(raw);
+        const n = parseCoordinate(raw);
         if (Number.isNaN(n)) return;
         // Typing one coordinate with no point yet puts the other in the middle.
-        const otherValue = next[other].trim() === "" ? 50 : Number(next[other]);
+        const other: Axis = axis === "x" ? "y" : "x";
+        const o = parseCoordinate(next[other]);
         setPoint({
             [axis]: toPercent(n),
-            [other]: toPercent(Number.isNaN(otherValue) ? 50 : otherValue),
+            [other]: toPercent(Number.isNaN(o) ? 50 : o),
         } as Point);
     };
 

@@ -99,15 +99,14 @@ export const SectionEditor = ({
         },
         remapErrors: (list, to) => {
             const remap = (items: { path: string; message: string }[]) => remapListErrors(items, pathKey(list), to);
-            setErrors((old) => {
+            // Errors and warnings are both kept as path-to-message maps, and both follow their list items.
+            const remapMap = (old: Record<string, string>) => {
                 const moved = remap(Object.entries(old).map(([path, message]) => ({ path, message })));
                 return Object.fromEntries(moved.map((e) => [e.path, e.message]));
-            });
+            };
+            setErrors(remapMap);
             setSummary((old) => old && { ...old, items: remap(old.items) });
-            setWarnings((old) => {
-                const moved = remap(Object.entries(old).map(([path, message]) => ({ path, message })));
-                return Object.fromEntries(moved.map((w) => [w.path, w.message]));
-            });
+            setWarnings(remapMap);
         },
         focusLater: (id) => (pendingFocus.current = id),
         announce: setAnnouncement,
