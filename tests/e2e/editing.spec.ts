@@ -394,6 +394,44 @@ test("a save's warning is shown beside its field, kept by a failed save and clea
     await expect(caption).not.toHaveAttribute("aria-describedby", /warning/);
 });
 
+test("a save's warning stays with its item when the list is reordered or an item is removed", async ({
+    page,
+    request,
+}) => {
+    await openEditor(page, "/p/fixture/events");
+    const text = "This caption looks like a placeholder. It's live: check it.";
+    const caption = (i: number) => page.locator(`#f-stagePhotos-${i}-caption`);
+    const warning = (i: number) => page.locator(`#f-stagePhotos-${i}-caption-warning`);
+    // Each check: the warning sits beside the "tbd" caption at index i, and nowhere else.
+    const warnedAt = async (i: number) => {
+        await expect(caption(i)).toHaveValue("tbd");
+        await expect(warning(i)).toHaveText(text);
+        await expect(caption(i)).toHaveAttribute("aria-describedby", new RegExp(`f-stagePhotos-${i}-caption-warning`));
+        await expect(page.locator("[id$='-caption-warning']")).toHaveCount(1);
+    };
+    await caption(1).fill("tbd");
+    await save(page);
+    await warnedAt(1);
+
+    await page.getByRole("button", { name: "Move up: tbd" }).click();
+    await warnedAt(0);
+    await page.getByRole("button", { name: "Move down: tbd" }).click();
+    await page.getByRole("button", { name: "Move down: tbd" }).click();
+    await warnedAt(2);
+    // Removing an item above it moves it up one.
+    await page.getByRole("button", { name: "Remove: opening" }).click();
+    await warnedAt(1);
+
+    await save(page);
+    await warnedAt(1);
+    const { stagePhotos } = await stored<Photos>(request, "events");
+    expect(stagePhotos.map((p) => p.caption)).toEqual(["awards", "tbd"]);
+
+    await openEditor(page, "/p/fixture/events");
+    await expect(caption(0)).toHaveValue("awards");
+    await expect(caption(1)).toHaveValue("tbd");
+});
+
 test.describe("unsaved changes", () => {
     const projectLink = (page: Page, section: string) =>
         page.locator(`nav[aria-label="Project"] a[href="/p/fixture/${section}"]`);
