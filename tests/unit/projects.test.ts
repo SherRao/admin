@@ -14,8 +14,19 @@ describe("the project registry", () => {
     it("registers production's projects only where their secrets are set", () => {
         expect(projects(env({}))).toEqual([]);
         expect(projects(env({ PROJECT_SITE_SECRET: " " }))).toEqual([]);
-        expect(projects(env({ PROJECT_SITE_SECRET: "s" }))).toEqual(REGISTERED);
-        expect(REGISTERED[0].apiBase).toBe("https://sherrao.tech/api/admin/v1");
+        expect(REGISTERED.map((p) => p.id)).toEqual(["site", "recipes"]);
+        const [site, recipes] = REGISTERED;
+        expect(site.apiBase).toBe("https://sherrao.tech/api/admin/v1");
+        expect(recipes).toEqual({
+            id: "recipes",
+            name: "recipes",
+            apiBase: "https://recipes.sherrao.tech/api/admin/v1",
+            secretEnv: "PROJECT_RECIPES_SECRET",
+        });
+        expect(REGISTERED.map(projectProblem)).toEqual([null, null]);
+        expect(projects(env({ PROJECT_SITE_SECRET: "s" }))).toEqual([site]);
+        expect(projects(env({ PROJECT_RECIPES_SECRET: "r" }))).toEqual([recipes]);
+        expect(projects(env({ PROJECT_SITE_SECRET: "s", PROJECT_RECIPES_SECRET: "r" }))).toEqual(REGISTERED);
     });
 
     it("uses ADMIN_PROJECTS instead, for local development and tests", () => {

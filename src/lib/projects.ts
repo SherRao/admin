@@ -22,6 +22,12 @@ export const REGISTERED: Project[] = [
         apiBase: "https://sherrao.tech/api/admin/v1",
         secretEnv: "PROJECT_SITE_SECRET",
     },
+    {
+        id: "recipes",
+        name: "recipes",
+        apiBase: "https://recipes.sherrao.tech/api/admin/v1",
+        secretEnv: "PROJECT_RECIPES_SECRET",
+    },
 ];
 
 const isLocalHost = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "[::1]";
