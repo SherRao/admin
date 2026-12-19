@@ -3,12 +3,15 @@ import type { Field } from "./fields";
 import { fieldId, getIn, pathKey, type Path } from "./form-state";
 import { UploadButton } from "./UploadButton";
 
-/** Label, hint and error ids for one input. */
+/** Label, hint, error and warning ids for one input. */
 export const described = (path: Path, ctx: Ctx, hint?: string) => {
     const id = fieldId(path);
     const error = ctx.errors[pathKey(path)];
-    const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-    return { id, error, describedBy };
+    const warning = ctx.warnings[pathKey(path)];
+    const describedBy =
+        [hint && `${id}-hint`, error && `${id}-error`, warning && `${id}-warning`].filter(Boolean).join(" ") ||
+        undefined;
+    return { id, error, warning, describedBy };
 };
 
 export const Hint = ({ id, text }: { id: string; text?: string }) =>
@@ -24,8 +27,16 @@ export const ErrorText = ({ id, text }: { id: string; text?: string }) =>
         </p>
     ) : null;
 
+/** A warning from the last save: the save went through, but the project wants the owner to look at this field. */
+export const WarningText = ({ id, text }: { id: string; text?: string }) =>
+    text ? (
+        <p className="field-warning" id={`${id}-warning`}>
+            {text}
+        </p>
+    ) : null;
+
 export const CheckboxField = ({ label, hint, path, ctx }: { label: string; hint?: string; path: Path; ctx: Ctx }) => {
-    const { id, error, describedBy } = described(path, ctx, hint);
+    const { id, error, warning, describedBy } = described(path, ctx, hint);
     return (
         <div className="field checkbox">
             <input
@@ -39,6 +50,7 @@ export const CheckboxField = ({ label, hint, path, ctx }: { label: string; hint?
             <label htmlFor={id}>{label}</label>
             <Hint id={id} text={hint} />
             <ErrorText id={id} text={error} />
+            <WarningText id={id} text={warning} />
         </div>
     );
 };
@@ -47,7 +59,7 @@ type InputFieldProps = { field: Extract<Field, { kind: "text" | "slug" | "number
 
 export const InputField = ({ field, path, ctx }: InputFieldProps) => {
     const hint = "hint" in field ? field.hint : undefined;
-    const { id, error, describedBy } = described(path, ctx, hint);
+    const { id, error, warning, describedBy } = described(path, ctx, hint);
     const v = getIn(ctx.value, path);
     const common = {
         id,
@@ -94,6 +106,7 @@ export const InputField = ({ field, path, ctx }: InputFieldProps) => {
                 />
             )}
             <ErrorText id={id} text={error} />
+            <WarningText id={id} text={warning} />
             {field.kind === "upload" && <UploadButton kind={field.upload} path={path} ctx={ctx} label={field.label} />}
         </div>
     );

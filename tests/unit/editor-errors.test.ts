@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterMove, afterRemove, remapListErrors } from "@/editor/errors";
+import { afterMove, afterRemove, remapListErrors, warningsByPath } from "@/editor/errors";
 
 const errors = (...paths: string[]) => paths.map((path) => ({ path, message: `bad ${path}` }));
 const paths = (list: { path: string }[]) => list.map((e) => e.path);
@@ -36,5 +36,25 @@ describe("remapping field errors with their list items", () => {
 
     it("works for a section that is itself a list", () => {
         expect(paths(remapListErrors(errors("0.name", "2.what", ""), "", afterRemove(0)))).toEqual(["1.what", ""]);
+    });
+});
+
+describe("warningsByPath", () => {
+    it("keys a save's warnings by path, joining two on one field", () => {
+        expect(
+            warningsByPath([
+                { path: "stagePhotos.1.caption", message: "Looks like a placeholder." },
+                { path: "name", message: "Check the spelling." },
+                { path: "name", message: "It's long." },
+            ]),
+        ).toEqual({
+            "stagePhotos.1.caption": "Looks like a placeholder.",
+            name: "Check the spelling. It's long.",
+        });
+    });
+
+    it("gives an empty map when there are no warnings, so a clean save clears the last one's", () => {
+        expect(warningsByPath(undefined)).toEqual({});
+        expect(warningsByPath([])).toEqual({});
     });
 });

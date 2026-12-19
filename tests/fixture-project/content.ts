@@ -32,6 +32,9 @@ export const UPLOADS: Record<"resume" | "photo", UploadRules> = {
 
 type Field = LayoutField<keyof typeof UPLOADS>;
 
+/** The tags a stage photo can have, in the order the editor shows them. */
+const TAGS = ["crowd", "stage", "speaker"];
+
 const assumed: Field = { kind: "checkbox", key: "assumed", label: "Assumed (not confirmed yet)", optional: true };
 
 const month = (key: string, label: string, optional = false): Field => ({
@@ -165,6 +168,20 @@ export const LAYOUT: Record<string, SectionLayout<keyof typeof UPLOADS>> = {
                             { value: 4, label: "4 (large)" },
                         ],
                     },
+                    {
+                        kind: "multiselect",
+                        key: "tags",
+                        label: "Tags",
+                        hint: "What the photo shows.",
+                        options: TAGS.map((t) => ({ value: t, label: t[0].toUpperCase() + t.slice(1) })),
+                    },
+                    {
+                        kind: "point",
+                        key: "focus",
+                        label: "Focus point",
+                        image: "src",
+                        hint: "Where the photo stays in view when it's cropped.",
+                    },
                 ],
                 empty: { src: "", alt: "", caption: "", cols: 2 },
             },
@@ -289,7 +306,14 @@ export const seed = (): Record<string, unknown> => ({
             { id: "yacht-night", name: "yacht night", place: "toronto", stats: [], assumed: true },
         ],
         stagePhotos: [
-            { src: "/events/stage-1.jpg", alt: "a full room", caption: "opening", cols: 4 },
+            {
+                src: "/events/stage-1.jpg",
+                alt: "a full room",
+                caption: "opening",
+                cols: 4,
+                tags: ["crowd"],
+                focus: { x: 50, y: 40 },
+            },
             { src: "/events/stage-2.jpg", alt: "a stage", caption: "closing", cols: 2 },
             { src: "/events/stage-3.jpg", alt: "a crowd", caption: "awards", cols: 2 },
         ],
@@ -354,7 +378,13 @@ export const problems = (key: string, data: unknown): FieldError[] => {
             const events = isObj(data) ? items(data.events) : [];
             events.forEach((e, i) => required(errors, e, ["name", "id"], `events.${i}`));
             const photos = isObj(data) ? items(data.stagePhotos) : [];
-            photos.forEach((p, i) => required(errors, p, ["src", "alt"], `stagePhotos.${i}`));
+            photos.forEach((p, i) => {
+                required(errors, p, ["src", "alt"], `stagePhotos.${i}`);
+                const tags = isObj(p) ? p.tags : undefined;
+                if (tags !== undefined && (!Array.isArray(tags) || tags.some((t) => !TAGS.includes(t)))) {
+                    errors.push({ path: `stagePhotos.${i}.tags`, message: `Tags must be from: ${TAGS.join(", ")}` });
+                }
+            });
             break;
         }
         case "panels": {
@@ -381,4 +411,22 @@ export const problems = (key: string, data: unknown): FieldError[] => {
         }
     }
     return errors;
+};
+
+/**
+ * Warnings the fixture returns with an accepted save, by field path: a stage photo captioned "tbd" is saved, but
+ * flagged as a placeholder. Empty if there's nothing to flag.
+ */
+export const warnings = (key: string, data: unknown): FieldError[] => {
+    if (key !== "events" || !isObj(data)) return [];
+    return items(data.stagePhotos).flatMap((p, i) =>
+        isObj(p) && typeof p.caption === "string" && p.caption.trim().toLowerCase() === "tbd"
+            ? [
+                  {
+                      path: `stagePhotos.${i}.caption`,
+                      message: "This caption looks like a placeholder. It's live: check it.",
+                  },
+              ]
+            : [],
+    );
 };

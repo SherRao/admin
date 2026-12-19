@@ -9,7 +9,7 @@ import {
     type RevisionEntry,
     type UploadMode,
 } from "../../src/lib/admin-contract.ts";
-import { LAYOUT, problems, seed, UPLOADS } from "./content.ts";
+import { LAYOUT, problems, seed, UPLOADS, warnings } from "./content.ts";
 
 /**
  * A project that implements content contract v1 in memory, for the admin's tests: the same endpoints, statuses and
@@ -179,7 +179,8 @@ export const createFixtureProject = (options: FixtureOptions) => {
             if (fieldErrors.length) return refuse(422, "Some fields need fixing. Nothing was saved.", fieldErrors);
             const current = sections.get(key);
             if ((current ? String(current.version) : null) !== save.version) return refuse(409, STALE_MESSAGE);
-            return json({ ok: true, version: store(key, save.data) });
+            const warned = warnings(key, save.data);
+            return json({ ok: true, version: store(key, save.data), ...(warned.length && { warnings: warned }) });
         }
 
         if (revisionsPart && !revisionId && method === "GET") {
