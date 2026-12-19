@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.3.0](https://github.com/SherRao/admin/compare/v0.2.0...v0.3.0) (2026-12-19)
+
+
+### Features
+
+* **contract:** make this repo the owner of the content API contract ([#39](https://github.com/SherRao/admin/issues/39)) ([d2326d3](https://github.com/SherRao/admin/commit/d2326d3cefa0e95d330016f9f3cd60420b7a66dd))
+
+
+### Documentation
+
+* **openspec:** archive contract-source-of-truth and drop inactive website-day-job ([#42](https://github.com/SherRao/admin/issues/42)) ([a192cf1](https://github.com/SherRao/admin/commit/a192cf1ba16635bd4947e0aa636247fe2e32e162))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump @axe-core/playwright from 4.14.0 to 4.14.1 ([#38](https://github.com/SherRao/admin/issues/38)) ([bf786b9](https://github.com/SherRao/admin/commit/bf786b9301a9317c97ce7728bd1b47658e6b9329))
+* **deps:** bump @playwright/test from 1.65.2 to 1.66.0 ([#36](https://github.com/SherRao/admin/issues/36)) ([df21469](https://github.com/SherRao/admin/commit/df2146988faa64817add101faa770f00dd88c31c))
+* **deps:** bump @types/node from 26.6.11 to 26.6.12 ([#35](https://github.com/SherRao/admin/issues/35)) ([abba688](https://github.com/SherRao/admin/commit/abba6887a925fe385c26b2b56a9217a5ed4e640a))
+* **deps:** bump next from 16.5.0 to 16.5.1 ([#34](https://github.com/SherRao/admin/issues/34)) ([3fddd8d](https://github.com/SherRao/admin/commit/3fddd8de7615733faafc551e4e436aa38cdf40de))
+* **deps:** bump oxlint from 1.96.0 to 1.97.0 ([#37](https://github.com/SherRao/admin/issues/37)) ([8962ae0](https://github.com/SherRao/admin/commit/8962ae0c894a550e54624cb8b6b3c4857b54c2a6))
+
 ## [0.2.0](https://github.com/SherRao/admin/compare/v0.1.1...v0.2.0) (2026-12-14)
 
 
