@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/SherRao/admin/compare/v0.3.0...v0.4.0) (2026-12-19)
+
+
+### Features
+
+* **projects:** register the recipes project ([#43](https://github.com/SherRao/admin/issues/43)) ([9f209de](https://github.com/SherRao/admin/commit/9f209dec993d0d94a42157c92731e537bb63180d))
+
 ## [0.3.0](https://github.com/SherRao/admin/compare/v0.2.0...v0.3.0) (2026-12-19)
 
 
