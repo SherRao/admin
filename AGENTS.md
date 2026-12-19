@@ -265,4 +265,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Shared admin contract
 
-`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, Website-day-job, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it.
+`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it.
