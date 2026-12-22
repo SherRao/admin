@@ -6,6 +6,9 @@ import {
     verify,
     type FieldError,
     type Manifest,
+    type ReportCell,
+    type ReportInfo,
+    type ReportPage,
     type RevisionEntry,
     type UploadMode,
 } from "../../src/lib/admin-contract.ts";
@@ -30,6 +33,8 @@ export type FixtureOptions = {
     /** Whether saves are allowed, and if not, why. */
     saving?: Manifest["saving"];
     uploadMode?: UploadMode;
+    /** No sections, flags or uploads: a project that only reports, like Tab. */
+    reportsOnly?: boolean;
 };
 
 export const API_PREFIX = "/api/admin/v1";
@@ -46,6 +51,46 @@ const PNG = Buffer.from(
 
 type Stored = { data: unknown; version: number };
 
+/** The reports every fixture declares. `broken` answers something that isn't a report page. */
+export const REPORTS: ReportInfo[] = [
+    { key: "activity", title: "Activity", description: "Every entry, with figures for the whole site." },
+    { key: "summary", title: "Summary", description: "Figures only." },
+    { key: "empty", title: "Empty", description: "A table with no rows yet." },
+    { key: "broken", title: "Broken", description: "Answers something that isn't a report." },
+];
+
+/** How many rows the activity report's table has: enough for three pages of 20. */
+export const ACTIVITY_ROWS = 45;
+
+/**
+ * Row `n` (from 1) of the activity report. Row 1 links on the project's origin, row 2 off it, and row 3 to a script,
+ * so the panel's link rule can be seen at work; the rest are text.
+ */
+const activityRow = (n: number, origin: string): ReportCell[] => {
+    const text = `Entry ${n}`;
+    const entry: ReportCell =
+        n === 1
+            ? { text, href: `${origin}/entries/1` }
+            : n === 2
+              ? { text, href: "https://elsewhere.example/entries/2" }
+              : n === 3
+                ? { text, href: "javascript:alert(1)" }
+                : text;
+    return [entry, n % 2 ? "Odd" : "Even", (n * 3).toLocaleString("en-CA")];
+};
+
+/** A whole number from a query parameter, within bounds, or `fallback` if it's missing or not a number. */
+const whole = (v: string | null, fallback: number, max: number) => {
+    const n = v === null || v === "" ? NaN : Math.floor(Number(v));
+    return Number.isNaN(n) ? fallback : Math.min(Math.max(0, n), max);
+};
+
+/** `limit` and `offset` from a paged request, as a site would read them. */
+const paging = (url: URL) => ({
+    limit: Math.max(1, whole(url.searchParams.get("limit"), 20, 100)),
+    offset: whole(url.searchParams.get("offset"), 0, Number.MAX_SAFE_INTEGER),
+});
+
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const refuse = (status: number, message: string, fieldErrors: FieldError[] = []) =>
     json({ ok: false, message, fieldErrors }, status);
@@ -57,7 +102,9 @@ export const createFixtureProject = (options: FixtureOptions) => {
         contract = CONTRACT_VERSION,
         saving = { enabled: true },
         uploadMode = "local",
+        reportsOnly = false,
     } = options;
+    const layout = reportsOnly ? {} : LAYOUT;
     let sections = new Map<string, Stored>();
     let revisions: (RevisionEntry & { key: string })[] = [];
     let nextRevision = 1;
@@ -88,22 +135,50 @@ export const createFixtureProject = (options: FixtureOptions) => {
     const api = async (request: Request, path: string, body: Uint8Array<ArrayBuffer>): Promise<Response> => {
         const url = new URL(request.url);
         const method = request.method;
+        const origin = options.origin ?? url.origin;
         if (method === "GET" && path === "/manifest") {
             return json({
                 contract,
-                project: { name, origin: options.origin ?? url.origin },
-                sections: Object.entries(LAYOUT).map(([key, layout]) => ({ key, ...layout })),
-                uploads: UPLOADS,
-                flags: [
-                    {
-                        key: "assumed",
-                        title: "Assumed facts",
-                        description: "Facts marked “assumed” (not confirmed yet). Confirm them, then clear the mark.",
-                    },
-                ],
+                project: { name, origin },
+                sections: Object.entries(layout).map(([key, section]) => ({ key, ...section })),
+                uploads: reportsOnly ? {} : UPLOADS,
+                flags: reportsOnly
+                    ? []
+                    : [
+                          {
+                              key: "assumed",
+                              title: "Assumed facts",
+                              description:
+                                  "Facts marked “assumed” (not confirmed yet). Confirm them, then clear the mark.",
+                          },
+                      ],
                 saving,
                 uploadMode,
+                reports: REPORTS,
             } satisfies Manifest);
+        }
+
+        const report = /^\/reports\/([^/]+)$/.exec(path);
+        if (report && method === "GET") {
+            const key = decodeURIComponent(report[1]);
+            const { limit, offset } = paging(url);
+            const stats = [
+                { label: "Entries", value: ACTIVITY_ROWS.toLocaleString("en-CA"), hint: "+3 in 7 days" },
+                { label: "Odd", value: String(Math.ceil(ACTIVITY_ROWS / 2)) },
+                { label: "Even", value: String(Math.floor(ACTIVITY_ROWS / 2)) },
+            ];
+            const columns = [{ label: "Entry" }, { label: "Kind" }, { label: "Count", align: "end" as const }];
+            if (key === "activity") {
+                const rows = Array.from({ length: ACTIVITY_ROWS }, (_, i) => activityRow(i + 1, origin));
+                return json({
+                    stats,
+                    table: { columns, rows: rows.slice(offset, offset + limit), hasMore: offset + limit < rows.length },
+                } satisfies ReportPage);
+            }
+            if (key === "summary") return json({ stats, table: null } satisfies ReportPage);
+            if (key === "empty") return json({ stats: [], table: { columns, rows: [], hasMore: false } });
+            if (key === "broken") return json({ stats: [{ label: "Entries" }], table: null });
+            return refuse(404, `Unknown report "${key}"`);
         }
 
         if (method === "POST" && path === "/uploads/token") {
@@ -155,7 +230,7 @@ export const createFixtureProject = (options: FixtureOptions) => {
         const match = /^\/sections\/([^/]+)(\/revisions(?:\/([^/]+)\/restore)?)?$/.exec(path);
         if (!match) return refuse(404, "Not found");
         const key = decodeURIComponent(match[1]);
-        if (!(key in LAYOUT)) return refuse(404, `Unknown section "${key}"`);
+        if (!(key in layout)) return refuse(404, `Unknown section "${key}"`);
         const [, , revisionsPart, revisionId] = match;
 
         if (!revisionsPart && method === "GET") {
@@ -184,12 +259,7 @@ export const createFixtureProject = (options: FixtureOptions) => {
         }
 
         if (revisionsPart && !revisionId && method === "GET") {
-            const whole = (v: string | null, fallback: number, max: number) => {
-                const n = v === null || v === "" ? NaN : Math.floor(Number(v));
-                return Number.isNaN(n) ? fallback : Math.min(Math.max(0, n), max);
-            };
-            const limit = Math.max(1, whole(url.searchParams.get("limit"), 20, 100));
-            const offset = whole(url.searchParams.get("offset"), 0, Number.MAX_SAFE_INTEGER);
+            const { limit, offset } = paging(url);
             const listed = revisions.filter((r) => r.key === key).slice(offset, offset + limit + 1);
             return json({
                 current: sections.get(key)?.data ?? null,

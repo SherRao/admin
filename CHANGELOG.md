@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/SherRao/admin/compare/v0.4.0...v0.5.0) (2026-12-22)
+
+
+### Features
+
+* **reports:** show read-only project reports in the panel ([#45](https://github.com/SherRao/admin/issues/45)) ([8617cc1](https://github.com/SherRao/admin/commit/8617cc1b6e91b9e76038c09cb9f528e14092edab))
+
 ## [0.4.0](https://github.com/SherRao/admin/compare/v0.3.0...v0.4.0) (2026-12-19)
 
 

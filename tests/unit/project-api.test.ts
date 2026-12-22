@@ -287,3 +287,156 @@ describe("the project client", () => {
         expect(refused).toEqual({ status: 400, body: { ok: false, message: "Unexpected upload", fieldErrors: [] } });
     });
 });
+
+describe("a project's reports", () => {
+    /** The fixture's manifest with one change, answered as the project would. */
+    const manifestWith = async (change: (body: Record<string, unknown>) => void) => {
+        const body = structuredClone(await setup().api.manifest()) as unknown as Record<string, unknown>;
+        change(body);
+        return projectApi(project, { env, fetch: async () => Response.json(body) }).manifest();
+    };
+    const reports = (body: Record<string, unknown>) => body.reports as Record<string, unknown>[];
+
+    /** A client whose project answers `page` for every report. */
+    const answering = (page: unknown, status = 200) =>
+        projectApi(project, { env, fetch: async () => Response.json(page, { status }) });
+
+    it("are listed from the manifest", async () => {
+        const { api } = setup();
+        expect((await api.manifest()).reports.map((r) => r.key)).toEqual(["activity", "summary", "empty", "broken"]);
+    });
+
+    it("read as an empty list when the manifest has none", async () => {
+        const manifest = await manifestWith((body) => delete body.reports);
+        expect(manifest.reports).toEqual([]);
+        expect(manifest.sections.map((s) => s.key)).toEqual(["profile", "products", "events", "panels", "jobs"]);
+    });
+
+    it("make the manifest invalid when one is malformed", async () => {
+        const invalid = async (change: (body: Record<string, unknown>) => void) =>
+            (await unavailable(manifestWith(change))).reason;
+        // A key that isn't lowercase words and digits joined by dashes.
+        for (const key of ["All tabs", "all_tabs", "-all", "all--tabs", "all-", "", "../x"]) {
+            expect(await invalid((body) => (reports(body)[0].key = key)), key).toBe("invalid");
+        }
+        expect(await invalid((body) => delete reports(body)[0].title)).toBe("invalid");
+        expect(await invalid((body) => (reports(body)[0].description = 3))).toBe("invalid");
+        expect(await invalid((body) => (body.reports = { activity: {} }))).toBe("invalid");
+        // The same key twice: two reports behind one page.
+        expect(await invalid((body) => (reports(body)[1].key = "activity"))).toBe("invalid");
+    });
+
+    it("make a section keyed like the reports page invalid", async () => {
+        const error = await unavailable(
+            manifestWith((body) => ((body.sections as Record<string, unknown>[])[0].key = "reports")),
+        );
+        expect(error.reason).toBe("invalid");
+    });
+
+    it("are read a page at a time with a signed query", async () => {
+        const { api, fixture } = setup();
+        const first = await api.report("activity", { limit: 20, offset: 0 });
+        expect(fixture.received.at(-1)).toEqual({
+            method: "GET",
+            path: "/reports/activity?limit=20&offset=0",
+            signed: true,
+        });
+        expect(first?.stats).toEqual([
+            { label: "Entries", value: "45", hint: "+3 in 7 days" },
+            { label: "Odd", value: "23" },
+            { label: "Even", value: "22" },
+        ]);
+        expect(first?.table?.columns.map((c) => c.label)).toEqual(["Entry", "Kind", "Count"]);
+        expect(first?.table?.rows[0]).toEqual([
+            { text: "Entry 1", href: "http://localhost:3301/entries/1" },
+            "Odd",
+            "3",
+        ]);
+        expect(first?.table?.hasMore).toBe(true);
+        const last = await api.report("activity", { limit: 20, offset: 40 });
+        expect(last?.table?.rows.map((r) => r[0])).toEqual([
+            "Entry 41",
+            "Entry 42",
+            "Entry 43",
+            "Entry 44",
+            "Entry 45",
+        ]);
+        expect(last?.table?.hasMore).toBe(false);
+        expect(await api.report("summary", { limit: 20, offset: 0 })).toMatchObject({ table: null });
+        expect((await api.report("empty", { limit: 20, offset: 0 }))?.table?.rows).toEqual([]);
+    });
+
+    it("answer null for a report the project doesn't have", async () => {
+        const { api } = setup();
+        expect(await api.report("nope", { limit: 20, offset: 0 })).toBeNull();
+    });
+
+    it("make the project invalid when a page isn't a report", async () => {
+        const columns = [{ label: "Tab" }, { label: "Total", align: "end" }];
+        const table = (t: Record<string, unknown>) => ({
+            stats: [],
+            table: { columns, rows: [], hasMore: false, ...t },
+        });
+        const malformed: [string, unknown][] = [
+            ["a figure without a value", { stats: [{ label: "Accounts" }], table: null }],
+            ["a figure whose value is a number", { stats: [{ label: "Accounts", value: 3 }], table: null }],
+            ["a hint that isn't text", { stats: [{ label: "A", value: "1", hint: 2 }], table: null }],
+            ["no figures", { table: null }],
+            ["no table at all", { stats: [] }],
+            ["a column without a label", table({ columns: [{ align: "end" }] })],
+            ["a column aligned somewhere else", table({ columns: [{ label: "Tab", align: "center" }] })],
+            ["no hasMore", table({ hasMore: undefined })],
+            ["a short row", table({ rows: [["Cottage"]] })],
+            ["a long row", table({ rows: [["Cottage", "$1", "extra"]] })],
+            ["a row that isn't a list", table({ rows: ["Cottage"] })],
+            ["a cell that's a number", table({ rows: [["Cottage", 12]] })],
+            ["a link without an address", table({ rows: [[{ text: "Cottage" }, "$1"]] })],
+            ["a link without text", table({ rows: [[{ href: "https://tab.example/e/1" }, "$1"]] })],
+        ];
+        for (const [name, page] of malformed) {
+            const error = await unavailable(answering(page).report("tabs", { limit: 20, offset: 0 }));
+            expect(error.reason, name).toBe("invalid");
+        }
+        const failed = await unavailable(answering({ ok: false }, 400).report("tabs", { limit: 20, offset: 0 }));
+        expect(failed.reason).toBe("invalid");
+        const { api } = setup();
+        expect((await unavailable(api.report("broken", { limit: 20, offset: 0 }))).reason).toBe("invalid");
+    });
+
+    it("accept a good page from any project, links and all", async () => {
+        const page = {
+            stats: [{ label: "Accounts", value: "1,204", hint: "+31 in 7 days" }],
+            table: {
+                columns: [
+                    { label: "Tab", align: "start" },
+                    { label: "Total", align: "end" },
+                ],
+                rows: [[{ text: "Cottage", href: "https://tab.example/e/abc123" }, "$1,240.00"]],
+                hasMore: false,
+            },
+        };
+        expect(await answering(page).report("tabs", { limit: 20, offset: 0 })).toEqual(page);
+    });
+
+    it("make a project that stops answering unreachable", async () => {
+        const api = projectApi(project, {
+            env,
+            fetch: async () => {
+                throw new TypeError("fetch failed");
+            },
+        });
+        expect((await unavailable(api.report("activity", { limit: 20, offset: 0 }))).reason).toBe("unreachable");
+    });
+
+    it("are refused to a caller without the project's secret", async () => {
+        const { api, fixture } = setup({ secrets: ["another-secret"] });
+        expect((await unavailable(api.report("activity", { limit: 20, offset: 0 }))).reason).toBe("unauthorized");
+        expect(fixture.received.at(-1)).toMatchObject({ path: "/reports/activity?limit=20&offset=0", signed: false });
+    });
+
+    it("are listed by a project that only reports", async () => {
+        const manifest = await setup({ reportsOnly: true }).api.manifest();
+        expect(manifest).toMatchObject({ sections: [], flags: [], uploads: {} });
+        expect(manifest.reports).toHaveLength(4);
+    });
+});

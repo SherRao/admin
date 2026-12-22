@@ -23,7 +23,7 @@ version is in `.nvmrc`, which CI reads.
 - `pnpm test`: Vitest unit tests (`tests/unit/`).
 - `pnpm test:e2e`: Playwright with axe, against the production build. Run
   `pnpm build` first, and `pnpm exec playwright install chromium` once. It
-  starts the panel on :3211 and the fixture projects on :3301 and :3302 itself.
+  starts the panel on :3211 and the fixture projects on :3301–:3304 itself.
 
 Husky runs lint-staged on commit, commitlint on the commit message, and
 `pnpm lint && pnpm format:check && pnpm test` on push.
@@ -34,7 +34,8 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
   project's sections and flags, and its `layout.tsx` is the shell, with
   `NavLink.tsx` marking the current page in its sidebar.
   `p/[project]/[section]` is the editor, `[section]/revisions` the history
-  with restore, `flags/[flag]` the fields marked with a flag. `title.ts` holds
+  with restore, `flags/[flag]` the fields marked with a flag,
+  `reports/[report]` a read-only report with paging. `title.ts` holds
   page titles and `Unavailable.tsx` the unavailable-project view.
   `p/[project]/upload/route.ts` relays uploads. `actions.ts` holds the Server
   Actions (save, restore, sign out). `_owner.ts` sends a signed-out page load
@@ -48,15 +49,19 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
     - `projects.ts`: the project registry (`{ id, name, apiBase, secretEnv }`),
       replaced by `ADMIN_PROJECTS` locally and in tests.
     - `project-api.ts`: the signed client for a project's content API. It checks
-      every answer's shape (`readManifest`), and throws
-      `ProjectUnavailableError` with a reason (`unreachable`, `unauthorized`,
-      `unsupported`, `invalid`) when a project can't be used.
+      every answer's shape (`readManifest`, which reads a missing `reports` as
+      `[]` and refuses a section keyed `reports`, and `report`, which checks a
+      report page down to each cell), and throws `ProjectUnavailableError`
+      with a reason (`unreachable`, `unauthorized`, `unsupported`, `invalid`)
+      when a project can't be used.
     - `load-project.ts`: `loadProject` (a project, its client and manifest,
       cached per request), `readFrom` (a later read that may find the project
       unavailable), `sectionLayout` and `projectHref`.
     - `admin-contract.ts`: the contract types, signing and constants. This
       repo **owns** it; its header says so (see "Shared admin contract").
-    - `paging.ts`: page-number parsing for the history.
+    - `paging.ts`: page-number parsing for the history and reports.
+    - `report-links.ts`: `reportHref`, which keeps a report's link only when
+      it's http(s) on the project's own origin.
 - `src/editor/`: the section editor, ported from the site.
   `SectionEditor.tsx` is the form, `FieldView.tsx` draws a field by its
   `kind`, `inputs.tsx` / `lists.tsx` / `UploadButton.tsx` are the controls,
@@ -66,7 +71,8 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
   frameworks.
 - `tests/unit/`: Vitest. `tests/e2e/`: Playwright, including axe checks in
   `a11y.spec.ts`. `tests/fixture-project/`: the in-memory project both suites
-  run against.
+  run against, with reports, and a reports-only mode (`FIXTURE_REPORTS_ONLY`)
+  that the e2e suite serves on :3304.
 - `openspec/specs/content-admin/spec.md`: the specified behavior.
 
 ## Conventions
@@ -109,6 +115,9 @@ Before writing anything new, look for what already exists: a helper in
 - **Placement.** Routes in `src/app/` load the project and compose. Talking to
   a project goes in `project-api.ts`. Shared logic with no React goes in
   `src/lib/`. Editor UI goes in `src/editor/`.
+- **Reports render what the project sent.** Figures and cells are display
+  strings, shown as text; the panel doesn't format or store them. A link is
+  rendered only through `reportHref`, never straight from the answer.
 - **A new field kind** goes into `admin-contract.ts` here, with its editor
   support (`FieldView.tsx`, `form-state.ts` if it holds a new shape of value,
   and `isLayoutField` in `project-api.ts`, so a malformed one is `invalid`).
@@ -265,4 +274,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Shared admin contract
 
-`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it.
+`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it, and so must reports (and any other optional manifest addition) before any project's manifest declares one.
