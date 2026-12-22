@@ -2,10 +2,10 @@
 
 ## 1. Contract
 
-- [ ] 1.1 Add `ReportInfo`, `ReportStat`, `ReportCell`, `ReportColumn`, `ReportPage` and the optional
+- [x] 1.1 Add `ReportInfo`, `ReportStat`, `ReportCell`, `ReportColumn`, `ReportPage` and the optional
       `Manifest.reports` to `src/lib/admin-contract.ts`, and note in its doc comment that optional additions keep
       `CONTRACT_VERSION`. Verify: `pnpm build` type-checks.
-- [ ] 1.2 Update the pinned SHA-256 in `tests/unit/admin-contract.test.ts` and add a type assertion that a manifest
+- [x] 1.2 Update the pinned SHA-256 in `tests/unit/admin-contract.test.ts` and add a type assertion that a manifest
       without `reports` still satisfies `Manifest`. Verify: `pnpm test tests/unit/admin-contract.test.ts` passes.
 
 ## 2. Client
