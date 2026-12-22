@@ -310,6 +310,69 @@ body:has(.admin) {
     gap: 12px;
     margin-top: 16px;
 }
+/* A report: its figures in a row of cards, then its table. */
+.admin .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+    gap: 12px;
+    margin: 0 0 24px;
+}
+.admin .figures > div {
+    padding: 16px 20px;
+    background: var(--a-card);
+    border: 1px solid var(--a-line);
+    border-radius: 12px;
+    box-shadow: var(--a-shadow);
+}
+.admin .figures dt {
+    color: var(--a-dim);
+    font-size: 0.9rem;
+}
+.admin .figures dd {
+    margin: 0;
+}
+.admin .figures .value {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.admin .figures .hint {
+    color: var(--a-dim);
+    font-size: 0.85rem;
+}
+.admin .report-scroll {
+    overflow-x: auto;
+    background: var(--a-card);
+    border: 1px solid var(--a-line);
+    border-radius: 12px;
+    box-shadow: var(--a-shadow);
+}
+.admin .report {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.admin .report th,
+.admin .report td {
+    padding: 12px 16px;
+    text-align: start;
+    vertical-align: top;
+}
+.admin .report th {
+    color: var(--a-dim);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--a-line);
+}
+.admin .report tbody tr + tr td {
+    border-top: 1px solid var(--a-line);
+}
+.admin .report .end {
+    text-align: end;
+}
 .admin .tag {
     display: inline-block;
     margin-right: 6px;

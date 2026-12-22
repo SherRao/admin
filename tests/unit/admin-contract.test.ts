@@ -6,6 +6,8 @@ import {
     type LayoutField,
     type Manifest,
     parseSecrets,
+    type ReportCell,
+    type ReportPage,
     sign,
     SIGNATURE_HEADER,
     SIGNATURE_WINDOW,
@@ -255,6 +257,44 @@ describe("the admin contract", () => {
             expectTypeOf<Extract<LayoutField, { kind: "point" }>["image"]>().toEqualTypeOf<string>();
         });
 
+        it("keep a manifest without reports valid, and carry one with them", () => {
+            // A site that hasn't heard of reports still type-checks: the field is optional.
+            const plain = {
+                contract: CONTRACT_VERSION,
+                project: { name: "site", origin: "https://site.example" },
+                sections: [],
+                uploads: {},
+                flags: [],
+                saving: { enabled: true },
+                uploadMode: "off",
+            } satisfies Manifest;
+            expectTypeOf<Manifest["reports"]>().toEqualTypeOf<
+                { key: string; title: string; description: string }[] | undefined
+            >();
+            const withReports: Manifest = {
+                ...plain,
+                reports: [{ key: "all-tabs", title: "All tabs", description: "Every tab." }],
+            };
+            expect(overTheWire(withReports)).toEqual(withReports);
+        });
+
+        it("carry a report page of figures and a table of text and link cells", () => {
+            const page: ReportPage = {
+                stats: [
+                    { label: "Accounts", value: "1,204", hint: "+31 in 7 days" },
+                    { label: "Tabs", value: "3,871" },
+                ],
+                table: {
+                    columns: [{ label: "Tab" }, { label: "Total", align: "end" }],
+                    rows: [[{ text: "Cottage", href: "https://tab.example/e/abc123" }, "$1,240.00"]],
+                    hasMore: false,
+                },
+            };
+            expect(overTheWire(page)).toEqual(page);
+            expect(overTheWire<ReportPage>({ stats: [], table: null })).toEqual({ stats: [], table: null });
+            expectTypeOf<ReportCell>().toEqualTypeOf<string | { text: string; href: string }>();
+        });
+
         it("let a successful save carry warnings, and leave them out", () => {
             const warned: SectionSaveResult = {
                 ok: true,
@@ -274,7 +314,7 @@ describe("the admin contract", () => {
 });
 
 // SherRao/admin owns the contract; every repo keeps a byte-for-byte copy, so the whole file's hash is pinned here.
-const CONTRACT_SHA256 = "a751b25b3e694d357beae8bee9913312aa33a24a0acf9cdabcf3c0f5dd86093a";
+const CONTRACT_SHA256 = "9d72fd1790a8281b05bdb30d1a71595efad315f720e8a5d5a6a537acc6a1d905";
 
 describe("contract file", () => {
     it("is byte-for-byte the copy owned by SherRao/admin", () => {

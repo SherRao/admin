@@ -17,6 +17,7 @@ const fixture = {
         project: { name: "Fixture site" },
         sections: [{ key: "profile", title: "Profile" }],
         flags: [{ key: "assumed", title: "Assumed facts" }],
+        reports: [{ key: "activity", title: "Activity" }],
     },
 };
 
@@ -36,9 +37,14 @@ describe("a page's title", () => {
         expect(await pageTitle("fixture")).toBe("Fixture site");
     });
 
+    it("names a report", async () => {
+        expect(await pageTitle("fixture", { report: "activity" })).toBe("Activity · Fixture site");
+    });
+
     it("answers Not found for a project or a page the manifest doesn't have", async () => {
         expect(await pageTitle("fixture", { section: "nope" })).toBe("Not found");
         expect(await pageTitle("fixture", { flag: "nope" })).toBe("Not found");
+        expect(await pageTitle("fixture", { report: "nope" })).toBe("Not found");
         loadProject.mockResolvedValue(null);
         expect(await pageTitle("nope")).toBe("Not found");
     });
@@ -46,6 +52,7 @@ describe("a page's title", () => {
     it("says a project is unavailable rather than naming a section in it", async () => {
         loadProject.mockResolvedValue({ ...fixture, available: false });
         expect(await pageTitle("fixture", { section: "profile" })).toBe("Fixture site (unavailable)");
+        expect(await pageTitle("fixture", { report: "activity" })).toBe("Fixture site (unavailable)");
     });
 
     it("gives anyone but the owner the plain default", async () => {

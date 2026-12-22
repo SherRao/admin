@@ -49,12 +49,17 @@ Every route sends `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ances
 | Route                              | What it shows                                                        |
 | ---------------------------------- | -------------------------------------------------------------------- |
 | `/`                                | Every registered project                                             |
-| `/p/[project]`                     | The project's sections and flags, from its manifest                  |
+| `/p/[project]`                     | The project's sections, flags and reports, from its manifest         |
 | `/p/[project]/[section]`           | The section's editor, built from the layout in the manifest          |
 | `/p/[project]/[section]/revisions` | The section's history, a page at a time, with restore                |
 | `/p/[project]/flags/[flag]`        | Everything marked with a flag the manifest lists, like assumed facts |
+| `/p/[project]/reports/[report]`    | A report the manifest lists: its figures and table, a page at a time |
 
 The editor (`src/editor/`) is the site's in-site editor, ported. Saves and restores are Server Actions that check the owner session, then call the project's API; the project validates, versions and publishes.
+
+### Reports
+
+A manifest may list read-only reports (`reports`, optional). The report page reads `GET /reports/:key?limit&offset` each time it's opened and shows the figures and table as the project formatted them, storing nothing. A table cell links only to the project's own origin, in a new tab with no referrer; any other link is shown as text.
 
 ### Uploads
 
