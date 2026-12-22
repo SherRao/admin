@@ -186,7 +186,7 @@ const isReportPage = (v: unknown): v is ReportPage =>
 const isSaving = (v: unknown) => isObject(v) && (v.enabled === true || (v.enabled === false && isString(v.reason)));
 
 /** A manifest as the panel reads it: its reports are always a list, empty when the project has none. */
-export type ReadManifest = Manifest & { reports: ReportInfo[] };
+type ReadManifest = Manifest & { reports: ReportInfo[] };
 
 /**
  * The manifest, checked enough that the panel can rely on its shape, with the origin reduced to just an origin. A
