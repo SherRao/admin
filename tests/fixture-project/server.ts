@@ -8,7 +8,8 @@ import { createFixtureProject } from "./project.ts";
  *     FIXTURE_PORT=3301 FIXTURE_SECRETS=dev-secret node tests/fixture-project/server.ts
  *
  * FIXTURE_CONTRACT sets the contract version its manifest reports, FIXTURE_NAME its name, FIXTURE_UPLOAD_MODE its
- * upload mode (local by default) and FIXTURE_READ_ONLY a reason saving is off.
+ * upload mode (local by default), FIXTURE_READ_ONLY a reason saving is off, and FIXTURE_REPORTS_ONLY (any value)
+ * drops its sections, flags and uploads, leaving only its reports.
  */
 const env = process.env;
 const port = Number(env.FIXTURE_PORT ?? 3301);
@@ -18,6 +19,7 @@ const project = createFixtureProject({
     contract: env.FIXTURE_CONTRACT ? Number(env.FIXTURE_CONTRACT) : undefined,
     uploadMode: (env.FIXTURE_UPLOAD_MODE as UploadMode | undefined) ?? "local",
     saving: env.FIXTURE_READ_ONLY ? { enabled: false, reason: env.FIXTURE_READ_ONLY } : { enabled: true },
+    reportsOnly: Boolean(env.FIXTURE_REPORTS_ONLY),
 });
 
 createServer(async (req, res) => {

@@ -21,10 +21,11 @@
 
 ## 3. Fixture project
 
-- [ ] 3.1 Give `tests/fixture-project/` an `activity` report (three figures, 45 rows with one on-origin link, one
-      off-origin link and one `javascript:` cell) and a `broken` report with a malformed answer, served at
-      `GET /reports/:key` with signature checks like its other routes. Verify: `pnpm fixture` answers both, and an
-      unsigned request gets 401.
+- [x] 3.1 Give `tests/fixture-project/` an `activity` report (three figures, 45 rows with one on-origin link, one
+      off-origin link and one `javascript:` cell), a `summary` report (figures, no table), an `empty` report
+      (columns, no rows) and a `broken` report with a malformed answer, served at `GET /reports/:key` with
+      signature checks like its other routes, and a `reportsOnly` option (`FIXTURE_REPORTS_ONLY`) with no
+      sections, flags or uploads. Verify: `pnpm fixture` answers each, and an unsigned request gets 401.
 
 ## 4. Pages
 
@@ -41,8 +42,9 @@
       eye at desktop and narrow widths in `pnpm dev`.
 - [ ] 4.5 Add `tests/e2e/reports.spec.ts`: listing, figures, paging forward and back, the on-origin link opens in a
       new tab with `rel="noopener noreferrer"`, off-origin and `javascript:` cells aren't links, unknown report is
-      not found, broken report shows unavailable, signed-out visit goes to sign-in. Add the report page to
-      `tests/e2e/a11y.spec.ts`. Verify: `pnpm build && pnpm test:e2e` passes.
+      not found, broken report shows unavailable, signed-out visit goes to sign-in, a report with no table and
+      one with no rows, and a reports-only fixture on :3304 that lists its reports with no lede. Add the report
+      page to `tests/e2e/a11y.spec.ts`. Verify: `pnpm build && pnpm test:e2e` passes.
 
 ## 5. Docs
 

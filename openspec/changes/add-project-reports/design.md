@@ -103,7 +103,12 @@ another site.
 
 `tests/fixture-project/` gains one report (`activity`) with three figures and a table of 45 rows (so three pages at
 20), including a link on the fixture's origin, one off it, and one `javascript:` cell, plus a `broken` report that
-answers a malformed page, for the unavailable path.
+answers a malformed page, for the unavailable path. Two small reports cover the remaining spec scenarios: `summary`
+(figures, no table) and `empty` (columns, no rows).
+
+A `reportsOnly` option (`FIXTURE_REPORTS_ONLY` for the server) drops the fixture's sections, flags and uploads, like
+Tab. The e2e suite runs one such fixture on :3304, kept out of `FIXTURES` (whose loops edit sections), so the
+"Project with only reports" scenario and the missing lede are tested, not only checked by eye.
 
 ### What the panel sends and trusts
 
