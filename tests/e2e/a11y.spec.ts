@@ -10,6 +10,11 @@ const PAGES = [
     ...SECTIONS.map((s) => `/p/fixture/${s}`),
     ...SECTIONS.map((s) => `/p/fixture/${s}/revisions`),
     "/p/fixture/flags/assumed",
+    "/p/fixture/reports/activity",
+    "/p/fixture/reports/activity?page=3",
+    "/p/fixture/reports/empty",
+    "/p/fixture/reports/broken",
+    "/p/reports",
     "/p/newer",
     "/p/down/profile",
 ];

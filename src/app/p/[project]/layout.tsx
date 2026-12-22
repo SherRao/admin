@@ -6,7 +6,7 @@ import { NavLink } from "./NavLink";
 
 type Props = { children: React.ReactNode; params: Promise<{ project: string }> };
 
-/** A project's navigation: its name, its sections, its flags and its public site, from its manifest. */
+/** A project's navigation: its name, its sections, flags and reports, and its public site, from its manifest. */
 const ProjectNav = async ({ params }: Pick<Props, "params">) => {
     const { project } = await params;
     await ownerOrSignIn(projectHref(project));
@@ -29,6 +29,11 @@ const ProjectNav = async ({ params }: Pick<Props, "params">) => {
                 {manifest.flags.map((f) => (
                     <li key={f.key}>
                         <NavLink href={projectHref(project, "flags", f.key)}>{f.title}</NavLink>
+                    </li>
+                ))}
+                {manifest.reports.map((r) => (
+                    <li key={`report-${r.key}`}>
+                        <NavLink href={projectHref(project, "reports", r.key)}>{r.title}</NavLink>
                     </li>
                 ))}
                 <li className="view-site">

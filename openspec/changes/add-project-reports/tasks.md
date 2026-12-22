@@ -29,18 +29,18 @@
 
 ## 4. Pages
 
-- [ ] 4.1 Add `src/app/p/[project]/reports/[report]/page.tsx` (owner check, `loadProject`, unknown key →
+- [x] 4.1 Add `src/app/p/[project]/reports/[report]/page.tsx` (owner check, `loadProject`, unknown key →
       `notFound()`, `readFrom` + `report`, figures, table with caption and column headers, empty-table message,
       previous / next links via `pageNumber` and `PER_PAGE`). Verify: `pnpm dev` against the fixture shows the
       report and pages through it.
-- [ ] 4.2 List reports on the overview (`src/app/p/[project]/page.tsx`) and in the sidebar (`layout.tsx`), and show
+- [x] 4.2 List reports on the overview (`src/app/p/[project]/page.tsx`) and in the sidebar (`layout.tsx`), and show
       the "Edits go live" lede only when the project has sections. Verify: in `pnpm dev`, the fixture lists its
       reports; a fixture with no sections shows no lede.
-- [ ] 4.3 Add `report` to `pageTitle` in `src/app/p/[project]/title.ts`. Verify: new cases in
+- [x] 4.3 Add `report` to `pageTitle` in `src/app/p/[project]/title.ts`. Verify: new cases in
       `tests/unit/page-title.test.ts` for a known and an unknown report.
-- [ ] 4.4 Style the figures row and the report table in `src/app/admin.css` with existing tokens. Verify: checked by
+- [x] 4.4 Style the figures row and the report table in `src/app/admin.css` with existing tokens. Verify: checked by
       eye at desktop and narrow widths in `pnpm dev`.
-- [ ] 4.5 Add `tests/e2e/reports.spec.ts`: listing, figures, paging forward and back, the on-origin link opens in a
+- [x] 4.5 Add `tests/e2e/reports.spec.ts`: listing, figures, paging forward and back, the on-origin link opens in a
       new tab with `rel="noopener noreferrer"`, off-origin and `javascript:` cells aren't links, unknown report is
       not found, broken report shows unavailable, signed-out visit goes to sign-in, a report with no table and
       one with no rows, and a reports-only fixture on :3304 that lists its reports with no lede. Add the report

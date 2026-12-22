@@ -23,10 +23,12 @@ const Overview = async ({ params }: Props) => {
     return (
         <>
             <h1>{manifest.project.name}</h1>
-            <p className="lede">
-                Edits go live on the next page load; every save keeps the previous version, which you can restore from
-                the section&apos;s history.
-            </p>
+            {manifest.sections.length > 0 && (
+                <p className="lede">
+                    Edits go live on the next page load; every save keeps the previous version, which you can restore
+                    from the section&apos;s history.
+                </p>
+            )}
             <ul className="sections">
                 {manifest.sections.map((s) => (
                     <li key={s.key}>
@@ -45,6 +47,14 @@ const Overview = async ({ params }: Props) => {
                             <Link href={projectHref(project, "flags", f.key)}>{f.title}</Link>
                         </h2>
                         <p>{f.description}</p>
+                    </li>
+                ))}
+                {manifest.reports.map((r) => (
+                    <li key={`report-${r.key}`}>
+                        <h2>
+                            <Link href={projectHref(project, "reports", r.key)}>{r.title}</Link>
+                        </h2>
+                        <p>{r.description}</p>
                     </li>
                 ))}
             </ul>

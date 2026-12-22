@@ -13,6 +13,18 @@ export const FIXTURES = {
 export type FixtureId = keyof typeof FIXTURES;
 
 /**
+ * A fixture project with reports and nothing to edit (no sections, flags or uploads), like Tab. Kept out of FIXTURES,
+ * whose tests edit sections.
+ */
+export const REPORTS_ONLY = {
+    id: "reports",
+    name: "Reports site",
+    port: 3304,
+    secretEnv: "PROJECT_REPORTS_SECRET",
+    secret: "playwright-reports",
+} as const;
+
+/**
  * Registered projects the panel can't edit: one on contract 2 (a fixture server that reports it), one that's down
  * (nothing listens on its port), and one whose secret the project doesn't accept (the first fixture, signed wrongly).
  */
@@ -51,10 +63,16 @@ export const TEST_PROJECTS_ENV = {
             apiBase: `${origin(id as FixtureId)}/api/admin/v1`,
             secretEnv: f.secretEnv,
         })),
+        {
+            id: REPORTS_ONLY.id,
+            name: REPORTS_ONLY.name,
+            apiBase: `http://localhost:${REPORTS_ONLY.port}/api/admin/v1`,
+            secretEnv: REPORTS_ONLY.secretEnv,
+        },
         ...Object.entries(UNAVAILABLE).map(([id, { name, apiBase, secretEnv }]) => ({ id, name, apiBase, secretEnv })),
     ]),
     ...Object.fromEntries(
-        [...Object.values(FIXTURES), ...Object.values(UNAVAILABLE)].map((f) => [f.secretEnv, f.secret]),
+        [...Object.values(FIXTURES), REPORTS_ONLY, ...Object.values(UNAVAILABLE)].map((f) => [f.secretEnv, f.secret]),
     ),
 };
 
@@ -66,9 +84,14 @@ const server = (port: number, env: Record<string, string>) => ({
     env: { FIXTURE_PORT: String(port), ...env },
 });
 
-/** The web servers for the fixture projects, and for the one on contract 2. */
+/** The web servers for the fixture projects, the reports-only one, and the one on contract 2. */
 export const fixtureServers = () => [
     ...Object.values(FIXTURES).map((f) => server(f.port, { FIXTURE_SECRETS: f.secret, FIXTURE_NAME: f.name })),
+    server(REPORTS_ONLY.port, {
+        FIXTURE_SECRETS: REPORTS_ONLY.secret,
+        FIXTURE_NAME: REPORTS_ONLY.name,
+        FIXTURE_REPORTS_ONLY: "1",
+    }),
     server(3303, {
         FIXTURE_SECRETS: UNAVAILABLE.newer.secret,
         FIXTURE_NAME: UNAVAILABLE.newer.name,
