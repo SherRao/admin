@@ -5,6 +5,8 @@ import {
     type FieldError,
     type Manifest,
     type Rejection,
+    type ReportInfo,
+    type ReportPage,
     type RevisionsPage,
     type SaveResult,
     type SectionRead,
@@ -145,11 +147,52 @@ const isSectionLayout = (v: unknown) =>
 
 const isFlag = (v: unknown) => isObject(v) && isString(v.key) && isString(v.title) && isString(v.description);
 
+/** A report's key: lowercase letters and digits, in words joined by single dashes. It's a segment of a page's URL. */
+const REPORT_KEY = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const isReportInfo = (v: unknown) =>
+    isObject(v) && isString(v.key) && REPORT_KEY.test(v.key) && isString(v.title) && isString(v.description);
+
+/** A manifest's reports: left out, or a list with each key once, since each key names a page. */
+const isReports = (v: unknown) =>
+    v === undefined ||
+    (Array.isArray(v) && v.every(isReportInfo) && new Set(v.map((r: ReportInfo) => r.key)).size === v.length);
+
+const isReportStat = (v: unknown) =>
+    isObject(v) && isString(v.label) && isString(v.value) && (v.hint === undefined || isString(v.hint));
+
+const isReportCell = (v: unknown) => isString(v) || (isObject(v) && isString(v.text) && isString(v.href));
+
+const isReportColumn = (v: unknown) =>
+    isObject(v) && isString(v.label) && (v.align === undefined || v.align === "start" || v.align === "end");
+
+/** A report's table, if it has one: its headings, and rows with one cell under each. */
+const isReportTable = (v: unknown) =>
+    v === null ||
+    (isObject(v) &&
+        Array.isArray(v.columns) &&
+        v.columns.every(isReportColumn) &&
+        typeof v.hasMore === "boolean" &&
+        Array.isArray(v.rows) &&
+        v.rows.every(
+            (row) => Array.isArray(row) && row.length === (v.columns as unknown[]).length && row.every(isReportCell),
+        ));
+
+/** A page of a report, checked down to every value the report page shows. */
+const isReportPage = (v: unknown): v is ReportPage =>
+    isObject(v) && Array.isArray(v.stats) && v.stats.every(isReportStat) && isReportTable(v.table);
+
 /** A disabled save is shown with its reason, so a reason is required when saving is off. */
 const isSaving = (v: unknown) => isObject(v) && (v.enabled === true || (v.enabled === false && isString(v.reason)));
 
-/** The manifest, checked enough that the panel can rely on its shape, with the origin reduced to just an origin. */
-const readManifest = (project: Project, body: unknown): Manifest => {
+/** A manifest as the panel reads it: its reports are always a list, empty when the project has none. */
+export type ReadManifest = Manifest & { reports: ReportInfo[] };
+
+/**
+ * The manifest, checked enough that the panel can rely on its shape, with the origin reduced to just an origin. A
+ * section keyed `reports` is refused: the reports pages' own segment would hide its editor.
+ */
+const readManifest = (project: Project, body: unknown): ReadManifest => {
     if (!isObject(body) || typeof body.contract !== "number") throw unavailable(project, "invalid", "no contract");
     if (!SUPPORTED_CONTRACTS.includes(body.contract)) throw unavailable(project, "unsupported", String(body.contract));
     const origin = httpOrigin(isObject(body.project) ? body.project.origin : undefined);
@@ -159,15 +202,17 @@ const readManifest = (project: Project, body: unknown): Manifest => {
         origin &&
         Array.isArray(body.sections) &&
         body.sections.every(isSectionLayout) &&
+        body.sections.every((s: { key: string }) => s.key !== "reports") &&
         isObject(body.uploads) &&
         Object.values(body.uploads).every(isUploadRules) &&
         Array.isArray(body.flags) &&
         body.flags.every(isFlag) &&
         isSaving(body.saving) &&
-        (body.uploadMode === "blob" || body.uploadMode === "local" || body.uploadMode === "off");
+        (body.uploadMode === "blob" || body.uploadMode === "local" || body.uploadMode === "off") &&
+        isReports(body.reports);
     if (!ok) throw unavailable(project, "invalid", "malformed manifest");
     const manifest = body as Manifest;
-    return { ...manifest, project: { ...manifest.project, origin } };
+    return { ...manifest, project: { ...manifest.project, origin }, reports: manifest.reports ?? [] };
 };
 
 type Options = {
@@ -239,7 +284,7 @@ export const projectApi = (project: Project, { fetch: send = fetch, env = proces
     return {
         project,
 
-        manifest: async (): Promise<Manifest> => {
+        manifest: async (): Promise<ReadManifest> => {
             const { status, body } = await request("GET", "/manifest");
             if (status !== 200) throw unavailable(project, "invalid", `HTTP ${status}`);
             return readManifest(project, body);
@@ -270,6 +315,22 @@ export const projectApi = (project: Project, { fetch: send = fetch, env = proces
                 throw unavailable(project, "invalid", `HTTP ${status}`);
             }
             return body as RevisionsPage;
+        },
+
+        /**
+         * One page of a report: its figures, and `limit` rows of its table from `offset`. Null if the project has no
+         * such report. An answer the report page couldn't show makes the project unavailable as "invalid".
+         */
+        report: async (
+            key: string,
+            { limit, offset }: { limit: number; offset: number },
+        ): Promise<ReportPage | null> => {
+            const query = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+            const { status, body } = await request("GET", `/reports/${encodeURIComponent(key)}?${query}`);
+            if (status === 404) return null;
+            if (status !== 200) throw unavailable(project, "invalid", `HTTP ${status}`);
+            if (!isReportPage(body)) throw unavailable(project, "invalid", "malformed report");
+            return body;
         },
 
         restore: async (key: string, id: number): Promise<SaveResult> =>

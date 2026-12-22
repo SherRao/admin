@@ -10,10 +10,10 @@
 
 ## 2. Client
 
-- [ ] 2.1 In `src/lib/project-api.ts`, check `reports` in `readManifest` (shape, key pattern, unique keys, missing →
+- [x] 2.1 In `src/lib/project-api.ts`, check `reports` in `readManifest` (shape, key pattern, unique keys, missing →
       `[]`) and reject a section keyed `reports`. Verify: new cases in `tests/unit/project-api.test.ts` for a valid
       list, a missing list, a bad key, a duplicate key and a `reports` section, using `createFixtureProject`.
-- [ ] 2.2 Add `report(key, { limit, offset })` to `projectApi`: signed GET, `null` on 404, full shape check (stats,
+- [x] 2.2 Add `report(key, { limit, offset })` to `projectApi`: signed GET, `null` on 404, full shape check (stats,
       columns, `hasMore`, row length equals column count, cell shapes) or `ProjectUnavailableError("invalid")`.
       Verify: unit tests for a good page, 404, each malformed shape, and an unreachable project.
 - [ ] 2.3 Add `src/lib/report-links.ts` with `reportHref(href, origin)`. Verify: `tests/unit/report-links.test.ts`
