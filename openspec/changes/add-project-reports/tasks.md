@@ -16,7 +16,7 @@
 - [x] 2.2 Add `report(key, { limit, offset })` to `projectApi`: signed GET, `null` on 404, full shape check (stats,
       columns, `hasMore`, row length equals column count, cell shapes) or `ProjectUnavailableError("invalid")`.
       Verify: unit tests for a good page, 404, each malformed shape, and an unreachable project.
-- [ ] 2.3 Add `src/lib/report-links.ts` with `reportHref(href, origin)`. Verify: `tests/unit/report-links.test.ts`
+- [x] 2.3 Add `src/lib/report-links.ts` with `reportHref(href, origin)`. Verify: `tests/unit/report-links.test.ts`
       covers same origin, another origin, `javascript:`, a relative path and an unparseable string.
 
 ## 3. Fixture project
