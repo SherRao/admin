@@ -48,13 +48,13 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Update `AGENTS.md`: the new route, `report-links.ts`, `report` in `project-api.ts`, and a note in
+- [x] 5.1 Update `AGENTS.md`: the new route, `report-links.ts`, `report` in `project-api.ts`, and a note in
       "Shared admin contract" that reports, like field kinds, ship in the panel before a project declares one. Update
       the README's description of the contract if it lists the endpoints. Verify: the files read correctly.
 
 ## 6. Integration
 
-- [ ] 6.1 Run `pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:e2e`. Verify: all five pass.
+- [x] 6.1 Run `pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:e2e`. Verify: all five pass.
 
 ## Workflow follow-up
 
