@@ -27,7 +27,7 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 5. Integration
 
-- [ ] 5.1 Run `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` and `pnpm test:e2e`. Verify: all five pass, and the existing e2e tests, including the unavailable-project ones, are unchanged. No screen changes, so no new Playwright or axe test is needed.
+- [x] 5.1 Run `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` and `pnpm test:e2e`. Verify: all five pass, and the existing e2e tests, including the unavailable-project ones, are unchanged. No screen changes, so no new Playwright or axe test is needed.
 
 ## 6. First publish (owner)
 
