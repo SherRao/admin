@@ -5,9 +5,9 @@ schema: spec-driven
 context: |
   Private content admin panel (admin.sherrao.tech) for the owner's projects, starting with sherrao.tech.
   It holds no project data: every read, save, restore and upload goes through each project's signed
-  content API (/api/admin/v1, contract v1). This repo owns the contract module src/lib/admin-contract.ts:
-  change it here, never in a copy, then copy the whole file byte-for-byte to each project and update
-  each repo's pinned hash. A field kind ships to the panel before any project's layout uses it.
+  content API (/api/admin/v1, contract v1). This repo owns the contract, packages/admin-contract/src/index.ts, and
+  publishes it as @sherrao/admin-contract: change it here, release a version, then bump it in each project.
+  A project that hasn't moved to the package keeps a byte-for-byte copy and its pinned hash. A field kind ships to the panel before any project's layout uses it.
   Origin: the site repo's openspec change extract-content-admin.
   Stack: Next.js 16 App Router (server components by default), React 19, TypeScript, Auth.js with
   GitHub, Vitest, Playwright with axe. pnpm.
