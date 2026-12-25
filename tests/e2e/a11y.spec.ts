@@ -12,6 +12,7 @@ const PAGES = [
     "/p/fixture/flags/assumed",
     "/p/fixture/reports/activity",
     "/p/fixture/reports/activity?page=3",
+    "/p/fixture/reports/summary",
     "/p/fixture/reports/empty",
     "/p/fixture/reports/broken",
     "/p/reports",
