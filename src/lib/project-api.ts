@@ -159,7 +159,11 @@ const isReports = (v: unknown) =>
     (Array.isArray(v) && v.every(isReportInfo) && new Set(v.map((r: ReportInfo) => r.key)).size === v.length);
 
 const isReportStat = (v: unknown) =>
-    isObject(v) && isString(v.label) && isString(v.value) && (v.hint === undefined || isString(v.hint));
+    isObject(v) &&
+    isString(v.label) &&
+    isString(v.value) &&
+    (v.hint === undefined || isString(v.hint)) &&
+    (v.report === undefined || isString(v.report));
 
 const isReportCell = (v: unknown) => isString(v) || (isObject(v) && isString(v.text) && isString(v.href));
 

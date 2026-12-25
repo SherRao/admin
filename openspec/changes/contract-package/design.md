@@ -4,9 +4,9 @@
 
 See `proposal.md` for the motivation. The facts that shape the approach:
 
-- `src/lib/admin-contract.ts` imports only `node:crypto`. Its SHA-256 on 2026-12-25 is `9d72fd17…`, the same in Website, recipes and Tab on their default branches.
+- The contract imports only `node:crypto`. Website, recipes and Tab carry the same copy on their default branches (SHA-256 `9d72fd17…`). It's one change behind this repo, which has since added the optional `report` on a report's figure (#57).
 - The projects import it through their own `src/lib/admin-contract.ts`: 13 files in Website, 16 in recipes and 6 in Tab.
-- release-please runs in manifest mode with one component, `.`, tagged `vX.Y.Z` and at 0.6.0. `release.yml` merges each release into `live`, which Vercel deploys.
+- release-please runs in manifest mode with one component, `.`, tagged `vX.Y.Z` and at 0.7.0. `release.yml` merges each release into `live`, which Vercel deploys.
 - release-please assigns commits to a component by the paths they touch.
 - The fixture project runs under Node's type stripping, so it imports the contract by its `.ts` path.
 
@@ -47,7 +47,7 @@ npm needs the package to exist before it can have a trusted publisher, so the ow
 
 **5. The tests run against both the source and the build.** The known-answer signature test in `tests/unit/admin-contract.test.ts` stays. A new test builds the package, imports the build, and checks its exports and the same known signature. This repo's SHA-256 pin is removed when the last copy is gone, not in this change, because Website, recipes and Tab still compare against it.
 
-**6. The header changes once.** The file's header says how to copy it, so it's rewritten to describe the package. That changes the file's hash. Copies in the projects stay valid because they match the version they were copied from, and nobody needs to copy the new file.
+**6. The header changes once.** The file's header says how to copy it, so it's rewritten to describe the package. That changes the file's hash. Copies in the projects stay valid because they match the version they were copied from, and nobody needs to copy the file for the header alone.
 
 ## Risks / Trade-offs
 

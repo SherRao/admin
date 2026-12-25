@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/SherRao/admin/compare/v0.6.0...v0.7.0) (2026-12-25)
+
+
+### Features
+
+* **reports:** open another report from a figure ([#57](https://github.com/SherRao/admin/issues/57)) ([5277860](https://github.com/SherRao/admin/commit/5277860aa0f0ae1e1b3f18f4bdbde6a1472595ba))
+
+
+### Documentation
+
+* **openspec:** propose publishing the content API contract as a package ([#47](https://github.com/SherRao/admin/issues/47)) ([a6b5039](https://github.com/SherRao/admin/commit/a6b50392332d39cb571d8cad56546f9987c3de4a))
+
 ## [0.6.0](https://github.com/SherRao/admin/compare/v0.5.0...v0.6.0) (2026-12-25)
 
 

@@ -313,8 +313,8 @@ describe("the admin contract", () => {
     });
 });
 
-// Some projects still carry a copy of this file with the same pin. Remove this once they all use the package.
-const CONTRACT_SHA256 = "c384704d596893962e810e21e5fa478121da4db4f78abc6f4fcefc5a40796c67";
+// Some projects still carry a copy of this file, pinned the same way. Remove this once they all use the package.
+const CONTRACT_SHA256 = "8107b22b918f12130ee844b3ab9f53706dd05544bc04dfced52e1502bd9bdc81";
 
 describe("contract file", () => {
     it("matches its pinned hash", () => {

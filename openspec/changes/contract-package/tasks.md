@@ -31,9 +31,9 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 6. First publish (owner)
 
-- [ ] 6.1 Before merging the implementation PR, merge or close any open release PR, and afterwards close any left on `release-please--branches--main--components--admin`. Verify: the only open release PR is titled `chore: release main`.
+- [x] 6.1 Before merging the implementation PR, merge or close any open release PR. Verify: no release PR is open on `release-please--branches--main--components--admin`, and the last one merged was tagged and released.
 - [ ] 6.2 Register the `@sherrao` npm scope, turn on two-factor sign-in, create the package, and add a trusted publisher for `release.yml` that allows `npm publish`. Do it just before merging the release PR, because npm expires a trusted publisher that hasn't published within two days. Verify: the package's settings on npmjs.com list `SherRao/admin` and `release.yml`.
-- [ ] 6.3 Merge the release PR that has `admin-contract: 1.0.0`. Verify: the version is on npm with provenance and installs in an empty project.
+- [ ] 6.3 Merge the release PR titled `chore: release main` that has `admin-contract: 1.0.0`. Verify: the version is on npm with provenance and installs in an empty project.
 
 ## 7. Follow-ups after the first publish
 

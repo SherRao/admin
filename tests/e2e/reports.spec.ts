@@ -99,6 +99,31 @@ test("a report with only figures shows no table, and one with no rows says so", 
     await expect(page.getByRole("table")).toHaveCount(0);
 });
 
+test("a figure opens the report it names, from anywhere on its card or the keyboard", async ({ page }) => {
+    await page.goto("/p/fixture/reports/summary");
+    const figures = page.locator("dl.figures > div");
+    const link = figures.nth(0).getByRole("link");
+    await expect(link).toHaveAccessibleName("45 (open Activity)");
+    // The label isn't inside the link, but the whole card is its target.
+    await figures.nth(0).click({ position: { x: 8, y: 8 } });
+    await expect(page).toHaveURL(/\/p\/fixture\/reports\/activity$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Activity" })).toBeVisible();
+    await expect(figures.getByRole("link")).toHaveCount(0); // This report's figures name none.
+
+    await page.goBack();
+    await link.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/reports\/activity$/);
+});
+
+test("a figure naming an undeclared report, or the one shown, isn't a link", async ({ page }) => {
+    await page.goto("/p/fixture/reports/summary");
+    const figures = page.locator("dl.figures > div");
+    await expect(figures.nth(1)).toHaveText("Odd23");
+    await expect(figures.nth(2)).toHaveText("Even22");
+    await expect(figures.getByRole("link")).toHaveCount(1);
+});
+
 test("a report the manifest doesn't declare is not found", async ({ page }) => {
     await page.goto("/p/fixture/reports/nope");
     await expect(page.getByRole("heading", { level: 1, name: "Not found" })).toBeVisible();
