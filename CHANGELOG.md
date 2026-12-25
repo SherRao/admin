@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.0](https://github.com/SherRao/admin/compare/v0.5.0...v0.6.0) (2026-12-25)
+
+
+### Features
+
+* **projects:** register the tab project ([#53](https://github.com/SherRao/admin/issues/53)) ([b3ef8e1](https://github.com/SherRao/admin/commit/b3ef8e164cdeb497ae9155b809983a622f246e9e))
+
+
+### Documentation
+
+* **openspec:** archive add-project-reports ([#54](https://github.com/SherRao/admin/issues/54)) ([4468d9e](https://github.com/SherRao/admin/commit/4468d9e678621f598f60abe810be1c3aaf332f97))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump @playwright/test from 1.66.0 to 1.66.1 ([#50](https://github.com/SherRao/admin/issues/50)) ([f1dca7d](https://github.com/SherRao/admin/commit/f1dca7de13ab2973accf88405edc02412d1bb703))
+* **deps:** bump @vercel/blob from 2.9.0 to 3.0.0 ([#52](https://github.com/SherRao/admin/issues/52)) ([e593287](https://github.com/SherRao/admin/commit/e593287e6cdef89586b87c48568417278494f462))
+* **deps:** bump next from 16.5.1 to 16.5.3 ([#48](https://github.com/SherRao/admin/issues/48)) ([8048e1d](https://github.com/SherRao/admin/commit/8048e1d4b3321668499d49261bd0e7fbf6073d2e))
+* **deps:** bump oxfmt from 0.80.0 to 0.83.0 ([#49](https://github.com/SherRao/admin/issues/49)) ([7e0953d](https://github.com/SherRao/admin/commit/7e0953d6ee628267f2cc5129d823297d0ee43510))
+* **deps:** bump typescript from 7.0.2 to 7.1.2 ([#51](https://github.com/SherRao/admin/issues/51)) ([e6120bb](https://github.com/SherRao/admin/commit/e6120bbaf7233d582f4dae34683b4ba503e26c6b))
+
 ## [0.5.0](https://github.com/SherRao/admin/compare/v0.4.0...v0.5.0) (2026-12-22)
 
 
