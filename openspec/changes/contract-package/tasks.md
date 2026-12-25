@@ -4,9 +4,9 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 1. Package source
 
-- [ ] 1.1 Move the contract to `packages/admin-contract/src/index.ts` with `git mv`, and make `src/lib/admin-contract.ts` a one-line re-export by relative path. Point the hash pin in `tests/unit/admin-contract.test.ts` at the new path. Verify: `pnpm test` passes with the pinned hash unchanged, and no import outside `src/lib/admin-contract.ts` changed.
-- [ ] 1.2 Add `packages/` to the `format` and `format:check` scripts in `package.json`, and check that `pnpm lint` covers it. Verify: a badly formatted line and an unused variable in the moved file fail `pnpm format:check` and `pnpm lint`.
-- [ ] 1.3 Update the "Architecture" section of `AGENTS.md` for the new folder and the re-export. Verify: every path it names exists.
+- [x] 1.1 Move the contract to `packages/admin-contract/src/index.ts` with `git mv`, and make `src/lib/admin-contract.ts` a one-line re-export by relative path. Point the hash pin in `tests/unit/admin-contract.test.ts` at the new path. Verify: `pnpm test` passes with the pinned hash unchanged, and no import outside `src/lib/admin-contract.ts` changed.
+- [x] 1.2 Add `packages/` to the `format` and `format:check` scripts in `package.json`, and check that `pnpm lint` covers it. Verify: a badly formatted line and an unused variable in the moved file fail `pnpm format:check` and `pnpm lint`.
+- [x] 1.3 Update the "Architecture" section of `AGENTS.md` for the new folder and the re-export. Verify: every path it names exists.
 
 ## 2. Package build
 

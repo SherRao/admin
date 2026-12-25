@@ -318,12 +318,12 @@ const CONTRACT_SHA256 = "9d72fd1790a8281b05bdb30d1a71595efad315f720e8a5d5a6a537a
 
 describe("contract file", () => {
     it("is byte-for-byte the copy owned by SherRao/admin", () => {
-        const file = readFileSync(new URL("../../src/lib/admin-contract.ts", import.meta.url));
+        const file = readFileSync(new URL("../../packages/admin-contract/src/index.ts", import.meta.url));
         const hash = createHash("sha256").update(file).digest("hex");
         expect(
             hash,
-            "src/lib/admin-contract.ts differs from the pinned copy. SherRao/admin owns the contract: make the change " +
-                "there, then copy the whole file from SherRao/admin and update CONTRACT_SHA256 here.",
+            "packages/admin-contract/src/index.ts differs from the pinned copy. SherRao/admin owns the contract: make " +
+                "the change there, then copy the whole file from SherRao/admin and update CONTRACT_SHA256 here.",
         ).toBe(CONTRACT_SHA256);
     });
 });

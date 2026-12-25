@@ -43,6 +43,9 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
 - `src/proxy.ts`: redirects signed-out page loads to sign-in. It's a
   convenience, not the access check.
 - `src/auth.ts`: Auth.js with GitHub, one-week JWT sessions.
+- `packages/admin-contract/`: the npm package `@sherrao/admin-contract`, and
+  the contract's only source: `src/index.ts` holds its types, signing and
+  constants. This repo **owns** it (see "Shared admin contract").
 - `src/lib/`:
     - `owner.ts`: `assertOwner` and `NotOwnerError`. `require-owner.ts`:
       `requireOwner()`, which every page, action and route calls itself.
@@ -57,8 +60,8 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
     - `load-project.ts`: `loadProject` (a project, its client and manifest,
       cached per request), `readFrom` (a later read that may find the project
       unavailable), `sectionLayout` and `projectHref`.
-    - `admin-contract.ts`: the contract types, signing and constants. This
-      repo **owns** it; its header says so (see "Shared admin contract").
+    - `admin-contract.ts`: re-exports the contract from
+      `packages/admin-contract/src/index.ts`, which is what the panel imports.
     - `paging.ts`: page-number parsing for the history and reports.
     - `report-links.ts`: `reportHref`, which keeps a report's link only when
       it's http(s) on the project's own origin.
