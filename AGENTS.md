@@ -18,6 +18,7 @@ version is in `.nvmrc`, which CI reads.
   memory (`tests/fixture-project/`). Start it with `FIXTURE_SECRETS=dev-secret`.
 - `pnpm build` / `pnpm start`: production build and serve. `build` is also
   the CI type check.
+- `pnpm build:contract`: builds the npm package in `packages/admin-contract/`.
 - `pnpm lint`: Oxlint, warnings fail.
 - `pnpm format:check`: Oxfmt check. Fix with `pnpm format`.
 - `pnpm test`: Vitest unit tests (`tests/unit/`).
@@ -86,8 +87,9 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
 - **The panel holds no project data.** Reads and writes go through
   `projectApi`, signed with the project's secret. Don't cache project content,
   store it, or add storage credentials for a project.
-- **The contract is owned here.** Change `src/lib/admin-contract.ts` in this
-  repo and nowhere else (see "Shared admin contract"). The pinned hash in
+- **The contract is owned here.** Change
+  `packages/admin-contract/src/index.ts` in this repo and nowhere else (see
+  "Shared admin contract"). The pinned hash in
   `tests/unit/admin-contract.test.ts` must match it.
 - **Catch only the errors you mean.** Catch a specific class
   (`NotOwnerError`, `ProjectUnavailableError`) and rethrow everything else.
@@ -121,9 +123,10 @@ Before writing anything new, look for what already exists: a helper in
 - **Reports render what the project sent.** Figures and cells are display
   strings, shown as text; the panel doesn't format or store them. A link is
   rendered only through `reportHref`, never straight from the answer.
-- **A new field kind** goes into `admin-contract.ts` here, with its editor
-  support (`FieldView.tsx`, `form-state.ts` if it holds a new shape of value,
-  and `isLayoutField` in `project-api.ts`, so a malformed one is `invalid`).
+- **A new field kind** goes into `packages/admin-contract/src/index.ts`, with
+  its editor support (`FieldView.tsx`, `form-state.ts` if it holds a new shape
+  of value, and `isLayoutField` in `project-api.ts`, so a malformed one is
+  `invalid`).
   The panel ships before any project's layout uses it.
 - **Dependencies.** Prefer what's already installed. A new runtime dependency
   needs a reason in the PR's Implementation Notes.
@@ -277,4 +280,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Shared admin contract
 
-`src/lib/admin-contract.ts` is owned by this repo (SherRao/admin) and copied byte-for-byte into SherRao/Website, SherRao/recipes and SherRao/Template's docs. Never edit a copy. Change it here first, then copy the whole file to each repo and update its pinned hash in `tests/unit/admin-contract.test.ts`. A field kind must ship to the panel before any project's layout uses it, and so must reports (and any other optional manifest addition) before any project's manifest declares one.
+`packages/admin-contract/src/index.ts` is owned by this repo (SherRao/admin) and published to npm as `@sherrao/admin-contract`. The projects that use it (SherRao/Website, SherRao/recipes and SherRao/Tab) install an exact version. To change the contract:
+
+1. Change it here, update its pinned hash in `tests/unit/admin-contract.test.ts`, and use `feat` for an optional addition, `fix` for a fix and `!` for a breaking change. The commit type sets the package's next version. `CONTRACT_VERSION` changes only when the wire format breaks.
+2. The owner merges the release PR, which releases the panel and then publishes the package (see the README's Releases).
+3. Each project moves to the new version in its own PR.
+
+A project that hasn't moved to the package yet still has a byte-for-byte copy at `src/lib/admin-contract.ts` with a pinned hash. Never edit a copy: after a change here, copy the whole file over and update that repo's pin.
+
+A field kind must ship to the panel before any project's layout uses it, and so must reports (and any other optional manifest addition) before any project's manifest declares one.

@@ -22,8 +22,8 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 4. Ownership rules
 
-- [ ] 4.1 Rewrite the header of `packages/admin-contract/src/index.ts` to describe the package instead of copying, and update the hash pin. Verify: `pnpm test` passes, and `git diff` shows only comments changed in the file.
-- [ ] 4.2 Replace the copy-and-pin rule in `AGENTS.md` ("Conventions" and "Shared admin contract"), `openspec/config.yaml` and `.github/pull_request_template.md`, noting that a project that hasn't moved keeps its copy. Correct the Projects section of `README.md`, which still says this repo's file is a copy of the site's. Verify: `grep -rn "byte-for-byte" AGENTS.md README.md openspec/config.yaml .github` finds only text about projects that haven't moved.
+- [x] 4.1 Rewrite the header of `packages/admin-contract/src/index.ts` to describe the package instead of copying, and update the hash pin. Verify: `pnpm test` passes, and `git diff` shows only comments changed in the file.
+- [x] 4.2 Replace the copy-and-pin rule in `AGENTS.md` ("Conventions" and "Shared admin contract"), `openspec/config.yaml` and `.github/pull_request_template.md`, noting that a project that hasn't moved keeps its copy. Correct the Projects section of `README.md`, which still says this repo's file is a copy of the site's. Verify: `grep -rn "byte-for-byte" AGENTS.md README.md openspec/config.yaml .github` finds only text about projects that haven't moved.
 
 ## 5. Integration
 

@@ -1,10 +1,7 @@
-// Shared content API contract. Owned by SherRao/admin (src/lib/admin-contract.ts): change it there, never in a copy.
-// Every copy in the owner's repos is byte-for-byte identical, header included. To change it: edit SherRao/admin's
-// copy, then copy the whole file to each repo and update its pinned hash in tests/unit/admin-contract.test.ts.
 /**
- * The content API contract between a site and the admin app (openspec/changes/extract-content-admin). The admin app
- * keeps a byte-for-byte copy of this file, so it imports nothing but Node's crypto: no site types, no site config.
- * Both copies are pinned by the same known-answer signature test, so a drift fails a test on either side.
+ * The content API contract between a site and the admin app. SherRao/admin owns it and publishes it to npm as
+ * `@sherrao/admin-contract`: change it in packages/admin-contract/src/index.ts there, and sites get it by updating
+ * the package. It imports nothing but Node's crypto: no site types, no site config.
  *
  * Breaking changes get a new `/vN/` path prefix and a new CONTRACT_VERSION. Optional additions, like a manifest's
  * `reports`, keep the version: a side that doesn't know one ignores it.
