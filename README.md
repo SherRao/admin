@@ -10,14 +10,15 @@ Next.js 16 (App Router), React 19 and TypeScript, with pnpm, Oxlint and Oxfmt, H
 
 ## Scripts
 
-| Script              | What it does                                           |
-| ------------------- | ------------------------------------------------------ |
-| `pnpm dev`          | Runs the admin on http://localhost:3001                |
-| `pnpm build`        | Builds for production, with type checking              |
-| `pnpm lint`         | Lints with Oxlint (warnings fail)                      |
-| `pnpm format:check` | Checks formatting with Oxfmt (`pnpm format` fixes)     |
-| `pnpm test`         | Runs the unit tests (Vitest)                           |
-| `pnpm test:e2e`     | Runs the end-to-end tests against the production build |
+| Script                | What it does                                                     |
+| --------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`            | Runs the admin on http://localhost:3001                          |
+| `pnpm build`          | Builds for production, with type checking                        |
+| `pnpm build:contract` | Builds the contract package into `packages/admin-contract/dist/` |
+| `pnpm lint`           | Lints with Oxlint (warnings fail)                                |
+| `pnpm format:check`   | Checks formatting with Oxfmt (`pnpm format` fixes)               |
+| `pnpm test`           | Runs the unit tests (Vitest)                                     |
+| `pnpm test:e2e`       | Runs the end-to-end tests against the production build           |
 
 Run `pnpm build` before `pnpm test:e2e`, and `pnpm exec playwright install chromium` once.
 
@@ -79,3 +80,34 @@ Without the site, `pnpm fixture` serves a made-up project on :3301 that implemen
 ## Releases
 
 Commits follow Conventional Commits (checked by commitlint). On every push to `main`, release-please keeps a release PR up to date; merging it tags a release and merges it into `live`, the branch production deploys from.
+
+### The contract package
+
+`packages/admin-contract/` is published to npm as [`@sherrao/admin-contract`](https://www.npmjs.com/package/@sherrao/admin-contract), with its own version and tags like `admin-contract-v1.0.0`. When commits touch that folder, the release PR lists a new package version next to the panel's. Merging it releases the panel first, then the `publish-contract` job in `.github/workflows/release.yml` checks out the package's tag, builds it, runs the unit tests against that build and publishes it. A release without a new package version skips the job.
+
+The job signs in with npm [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there's no npm token in GitHub.
+
+**One-time setup.** npm only accepts a trusted publisher for a package that exists, so create the package first. Use npm 11.15 or later, and do this before merging the first release PR that lists the package:
+
+1. On npmjs.com, make sure the account or organization `sherrao` is yours, and turn on two-factor sign-in.
+2. From an up-to-date `main`, stage the package. For a new package, this publishes an empty placeholder, `0.0.0-stage`, and holds the real contents for review:
+
+    ```sh
+    pnpm install && pnpm build:contract
+    cd packages/admin-contract
+    npm login
+    npm stage publish
+    ```
+
+3. Add the trusted publisher. It has to allow `npm publish`, because npm allows only staged publishing by default:
+
+    ```sh
+    npm trust github @sherrao/admin-contract --file release.yml --repo SherRao/admin --allow-publish
+    ```
+
+    The package's settings on npmjs.com offer the same: GitHub Actions, user `SherRao`, repository `admin`, workflow `release.yml`, no environment, with `npm publish` allowed.
+
+4. Merge the release PR within two days, or npm expires the trusted publisher and it has to be added again.
+5. Once the release is on npm, remove the staged `0.0.0`: `npm stage list @sherrao/admin-contract`, then `npm stage reject <stage-id>`.
+
+**If publishing fails,** the panel's release still stands, and projects keep the version they have. Fix the cause, then open the failed run of the Release workflow and choose "Re-run failed jobs", which publishes the same version from the same tag. GitHub allows this for 30 days after the run. A version that did reach npm can't be published again: fix it with a new patch release.

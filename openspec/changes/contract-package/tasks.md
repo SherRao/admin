@@ -16,9 +16,9 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 3. Release and publish
 
-- [ ] 3.1 Add `packages/admin-contract` to `release-please-config.json` with its component name, `initial-version` and `include-component-in-tag: true`. Set `"package-name": ""` on `.` so a panel-only release still works. Verify: a release-please dry run (`release-pr --dry-run`) proposes `1.0.0` for the package and the usual next version for the panel, and release-please's own code creates the right tags from a merged release PR with both components and from one with only the panel.
-- [ ] 3.2 Add a `publish-contract` job to `.github/workflows/release.yml` that needs `release`, runs only when the package was released, checks out its tag, builds, tests and publishes. Give `id-token: write` to that job only. Verify: `actionlint` passes, and `npm publish --dry-run` succeeds from a local build.
-- [ ] 3.3 Describe the package's release, the one-time npm setup and how to retry a failed publish in `README.md`. Verify: the steps match the job in `release.yml`.
+- [x] 3.1 Add `packages/admin-contract` to `release-please-config.json` with its component name, `initial-version` and `include-component-in-tag: true`. Set `"package-name": ""` on `.` so a panel-only release still works. Verify: a release-please dry run (`release-pr --dry-run`) proposes `1.0.0` for the package and the usual next version for the panel, and release-please's own code creates the right tags from a merged release PR with both components and from one with only the panel.
+- [x] 3.2 Add a `publish-contract` job to `.github/workflows/release.yml` that needs `release`, runs only when the package was released, checks out its tag, builds, tests and publishes. Give `id-token: write` to that job only. Verify: `actionlint` passes, and `npm publish --dry-run` succeeds from a local build.
+- [x] 3.3 Describe the package's release, the one-time npm setup and how to retry a failed publish in `README.md`. Verify: the steps match the job in `release.yml`.
 
 ## 4. Ownership rules
 
