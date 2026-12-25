@@ -117,7 +117,9 @@ Before writing anything new, look for what already exists: a helper in
   `src/lib/`. Editor UI goes in `src/editor/`.
 - **Reports render what the project sent.** Figures and cells are display
   strings, shown as text; the panel doesn't format or store them. A link is
-  rendered only through `reportHref`, never straight from the answer.
+  rendered only through `reportHref`, never straight from the answer. A figure
+  can name another of the project's reports by key (`report`); the panel builds
+  that link itself, and shows no link for a key the manifest doesn't declare.
 - **A new field kind** goes into `admin-contract.ts` here, with its editor
   support (`FieldView.tsx`, `form-state.ts` if it holds a new shape of value,
   and `isLayoutField` in `project-api.ts`, so a malformed one is `invalid`).

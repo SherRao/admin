@@ -54,7 +54,7 @@ type Stored = { data: unknown; version: number };
 /** The reports every fixture declares. `broken` answers something that isn't a report page. */
 export const REPORTS: ReportInfo[] = [
     { key: "activity", title: "Activity", description: "Every entry, with figures for the whole site." },
-    { key: "summary", title: "Summary", description: "Figures only." },
+    { key: "summary", title: "Summary", description: "Figures only, one opening the activity report." },
     { key: "empty", title: "Empty", description: "A table with no rows yet." },
     { key: "broken", title: "Broken", description: "Answers something that isn't a report." },
 ];
@@ -175,7 +175,14 @@ export const createFixtureProject = (options: FixtureOptions) => {
                     table: { columns, rows: rows.slice(offset, offset + limit), hasMore: offset + limit < rows.length },
                 } satisfies ReportPage);
             }
-            if (key === "summary") return json({ stats, table: null } satisfies ReportPage);
+            if (key === "summary") {
+                // Each names a report: one that's declared, one that isn't, and this one. Only the first is a link.
+                const named = ["activity", "nope", "summary"];
+                return json({
+                    stats: stats.map((s, i) => ({ ...s, report: named[i] })),
+                    table: null,
+                } satisfies ReportPage);
+            }
             if (key === "empty") return json({ stats: [], table: { columns, rows: [], hasMore: false } });
             if (key === "broken") return json({ stats: [{ label: "Entries" }], table: null });
             return refuse(404, `Unknown report "${key}"`);
