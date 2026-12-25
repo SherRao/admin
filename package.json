@@ -5,6 +5,7 @@
     "scripts": {
         "dev": "next dev --port 3001",
         "build": "next build",
+        "build:contract": "tsc -p packages/admin-contract",
         "start": "next start",
         "lint": "oxlint --deny-warnings",
         "format": "oxfmt src packages tests scripts \"*.{ts,mts,mjs}\"",

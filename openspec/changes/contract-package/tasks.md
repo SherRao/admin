@@ -10,9 +10,9 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 2. Package build
 
-- [ ] 2.1 Add `packages/admin-contract/package.json` (name, version, MIT licence with a `LICENSE` file, `repository`, `"type": "module"`, one `exports` entry with types, `files`, no dependencies) and a `tsconfig.json` that builds `dist/`. Add a `build:contract` script to `package.json`, ignore `dist/` in `.gitignore`, and exclude it from the root `tsconfig.json`. Verify: `pnpm build:contract` succeeds, and `npm pack --dry-run` in the package lists only `dist/`, `package.json`, the README and the licence file.
-- [ ] 2.2 Add `tests/unit/contract-package.test.ts`, which builds into a temporary folder, imports the build, and checks that its exported names match the source and its signature matches the known answer. Verify: `pnpm test` passes, and removing an export from the built file in a scratch copy makes it fail.
-- [ ] 2.3 Write `packages/admin-contract/README.md`: what the package is for, how to install it, what each kind of version bump means, and that `CONTRACT_VERSION` is separate. Verify: its example runs in a scratch project with the output of `npm pack` installed.
+- [x] 2.1 Add `packages/admin-contract/package.json` (name, version, MIT licence with a `LICENSE` file, `repository`, `"type": "module"`, one `exports` entry with types, `files`, no dependencies) and a `tsconfig.json` that builds `dist/`. Add a `build:contract` script to `package.json`, ignore `dist/` in `.gitignore`, and exclude it from the root `tsconfig.json`. Verify: `pnpm build:contract` succeeds, and `npm pack --dry-run` in the package lists only `dist/`, `package.json`, the README and the licence file.
+- [x] 2.2 Add `tests/unit/contract-package.test.ts`, which builds into a temporary folder, imports the build, and checks that its exported names match the source and its signature matches the known answer. Verify: `pnpm test` passes, and removing an export from the built file in a scratch copy makes it fail.
+- [x] 2.3 Write `packages/admin-contract/README.md`: what the package is for, how to install it, what each kind of version bump means, and that `CONTRACT_VERSION` is separate. Verify: its example runs in a scratch project with the output of `npm pack` installed.
 
 ## 3. Release and publish
 
