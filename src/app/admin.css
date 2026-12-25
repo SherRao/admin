@@ -275,21 +275,24 @@ body:has(.admin) {
 .admin .sections p:last-child {
     margin-bottom: 0;
 }
-/* A card with a title link is one big target for it; its other links sit above. */
+/* A card with a title link is one big target for it; its other links sit above. A linked figure is the same. */
 .admin .sections h2 a {
     color: var(--a-ink);
     text-decoration: none;
 }
-.admin .sections h2 a::after {
+.admin .sections h2 a::after,
+.admin .figures .value a::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 12px;
 }
-.admin .sections h2 a:focus-visible {
+.admin .sections h2 a:focus-visible,
+.admin .figures .value a:focus-visible {
     outline: none;
 }
-.admin .sections h2 a:focus-visible::after {
+.admin .sections h2 a:focus-visible::after,
+.admin .figures .value a:focus-visible::after {
     outline: 3px solid var(--a-accent);
     outline-offset: 2px;
 }
@@ -318,11 +321,13 @@ body:has(.admin) {
     margin: 0 0 24px;
 }
 .admin .figures > div {
+    position: relative;
     padding: 16px 20px;
     background: var(--a-card);
     border: 1px solid var(--a-line);
     border-radius: 12px;
     box-shadow: var(--a-shadow);
+    transition: border-color 140ms ease;
 }
 .admin .figures dt {
     color: var(--a-dim);
@@ -403,7 +408,8 @@ body:has(.admin) {
         background: var(--a-soft);
         color: var(--a-ink);
     }
-    .admin .sections > li:has(h2 a):hover {
+    .admin .sections > li:has(h2 a):hover,
+    .admin .figures > div:has(a):hover {
         border-color: var(--a-control);
     }
 }

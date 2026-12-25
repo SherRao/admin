@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import type { ReportCell } from "@/lib/admin-contract";
+import type { ReportCell, ReportInfo, ReportStat } from "@/lib/admin-contract";
 import { isUnavailable, loadProject, projectHref, readFrom } from "@/lib/load-project";
 import { pageNumber, PER_PAGE } from "@/lib/paging";
 import { reportHref } from "@/lib/report-links";
@@ -33,6 +33,17 @@ const Cell = ({ cell, origin }: { cell: ReportCell; origin: string }) => {
     );
 };
 
+/** A figure's value: a link to the report it names, or text if it names none that's declared, or the one shown. */
+const FigureValue = ({ stat, others, project }: { stat: ReportStat; others: ReportInfo[]; project: string }) => {
+    const target = others.find((r) => r.key === stat.report);
+    if (!target) return stat.value;
+    return (
+        <Link href={projectHref(project, "reports", target.key)}>
+            {stat.value} <span className="sr-only">(open {target.title})</span>
+        </Link>
+    );
+};
+
 /** One page of a report, read live from the project: its figures, then its table, then links to the other pages. */
 const Report = async ({ params, searchParams }: Props) => {
     const { project, report } = await params;
@@ -50,6 +61,7 @@ const Report = async ({ params, searchParams }: Props) => {
     if (!answer) notFound();
     const { stats, table } = answer;
     const origin = loaded.manifest.project.origin;
+    const others = loaded.manifest.reports.filter((r) => r.key !== report);
     const pageHref = (n: number) => `${projectHref(project, "reports", report)}${n > 1 ? `?page=${n}` : ""}`;
     const align = (a: "start" | "end" | undefined) => (a === "end" ? "end" : undefined);
 
@@ -64,7 +76,9 @@ const Report = async ({ params, searchParams }: Props) => {
                     {stats.map((s, i) => (
                         <div key={i}>
                             <dt>{s.label}</dt>
-                            <dd className="value">{s.value}</dd>
+                            <dd className="value">
+                                <FigureValue stat={s} others={others} project={project} />
+                            </dd>
                             {s.hint && <dd className="hint">{s.hint}</dd>}
                         </div>
                     ))}

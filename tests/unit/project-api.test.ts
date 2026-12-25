@@ -381,6 +381,7 @@ describe("a project's reports", () => {
             ["a figure without a value", { stats: [{ label: "Accounts" }], table: null }],
             ["a figure whose value is a number", { stats: [{ label: "Accounts", value: 3 }], table: null }],
             ["a hint that isn't text", { stats: [{ label: "A", value: "1", hint: 2 }], table: null }],
+            ["a figure's report that isn't text", { stats: [{ label: "A", value: "1", report: 2 }], table: null }],
             ["no figures", { table: null }],
             ["no table at all", { stats: [] }],
             ["a column without a label", table({ columns: [{ align: "end" }] })],
@@ -405,7 +406,10 @@ describe("a project's reports", () => {
 
     it("accept a good page from any project, links and all", async () => {
         const page = {
-            stats: [{ label: "Accounts", value: "1,204", hint: "+31 in 7 days" }],
+            stats: [
+                { label: "Accounts", value: "1,204", hint: "+31 in 7 days", report: "accounts" },
+                { label: "Payments", value: "86" },
+            ],
             table: {
                 columns: [
                     { label: "Tab", align: "start" },
