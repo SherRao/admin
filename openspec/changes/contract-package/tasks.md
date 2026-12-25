@@ -1,6 +1,6 @@
 # Tasks
 
-These tasks assume the recommendations in `design.md`. Don't start until the owner has confirmed them (see Workflow follow-up).
+These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 and 7 need the owner's npm account, a real publish or another repo, so they stay open after the implementation PR.
 
 ## 1. Package source
 
@@ -10,15 +10,15 @@ These tasks assume the recommendations in `design.md`. Don't start until the own
 
 ## 2. Package build
 
-- [ ] 2.1 Add `packages/admin-contract/package.json` (name, version, licence, `repository`, `"type": "module"`, one `exports` entry with types, `files`, no dependencies) and a `tsconfig.json` that builds `dist/`. Add a `build:contract` script to `package.json`, ignore `dist/` in `.gitignore`, and exclude it from the root `tsconfig.json`. Verify: `pnpm build:contract` succeeds, and `npm pack --dry-run` in the package lists only `dist/`, `package.json`, the README and the licence file, if there is one.
+- [ ] 2.1 Add `packages/admin-contract/package.json` (name, version, MIT licence with a `LICENSE` file, `repository`, `"type": "module"`, one `exports` entry with types, `files`, no dependencies) and a `tsconfig.json` that builds `dist/`. Add a `build:contract` script to `package.json`, ignore `dist/` in `.gitignore`, and exclude it from the root `tsconfig.json`. Verify: `pnpm build:contract` succeeds, and `npm pack --dry-run` in the package lists only `dist/`, `package.json`, the README and the licence file.
 - [ ] 2.2 Add `tests/unit/contract-package.test.ts`, which builds into a temporary folder, imports the build, and checks that its exported names match the source and its signature matches the known answer. Verify: `pnpm test` passes, and removing an export from the built file in a scratch copy makes it fail.
 - [ ] 2.3 Write `packages/admin-contract/README.md`: what the package is for, how to install it, what each kind of version bump means, and that `CONTRACT_VERSION` is separate. Verify: its example runs in a scratch project with the output of `npm pack` installed.
 
 ## 3. Release and publish
 
-- [ ] 3.1 Add `packages/admin-contract` to `release-please-config.json` with its component name, `initial-version` and `include-component-in-tag: true`. Verify: a release-please dry run (`release-pr --dry-run`) proposes the confirmed first version for the package and the usual next version for the panel.
+- [ ] 3.1 Add `packages/admin-contract` to `release-please-config.json` with its component name, `initial-version` and `include-component-in-tag: true`. Set `"package-name": ""` on `.` so a panel-only release still works. Verify: a release-please dry run (`release-pr --dry-run`) proposes `1.0.0` for the package and the usual next version for the panel, and release-please's own code creates the right tags from a merged release PR with both components and from one with only the panel.
 - [ ] 3.2 Add a `publish-contract` job to `.github/workflows/release.yml` that needs `release`, runs only when the package was released, checks out its tag, builds, tests and publishes. Give `id-token: write` to that job only. Verify: `actionlint` passes, and `npm publish --dry-run` succeeds from a local build.
-- [ ] 3.3 Describe the package's release and how to retry a failed publish in `README.md`. Verify: the steps match the job in `release.yml`.
+- [ ] 3.3 Describe the package's release, the one-time npm setup and how to retry a failed publish in `README.md`. Verify: the steps match the job in `release.yml`.
 
 ## 4. Ownership rules
 
@@ -29,19 +29,18 @@ These tasks assume the recommendations in `design.md`. Don't start until the own
 
 - [ ] 5.1 Run `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` and `pnpm test:e2e`. Verify: all five pass, and the existing e2e tests, including the unavailable-project ones, are unchanged. No screen changes, so no new Playwright or axe test is needed.
 
-## Workflow follow-up
+## 6. First publish (owner)
 
-Before applying:
+- [ ] 6.1 Before merging the implementation PR, merge or close any open release PR, and afterwards close any left on `release-please--branches--main--components--admin`. Verify: the only open release PR is titled `chore: release main`.
+- [ ] 6.2 Register the `@sherrao` npm scope, turn on two-factor sign-in, create the package, and add a trusted publisher for `release.yml` that allows `npm publish`. Do it just before merging the release PR, because npm expires a trusted publisher that hasn't published within two days. Verify: the package's settings on npmjs.com list `SherRao/admin` and `release.yml`.
+- [ ] 6.3 Merge the release PR that has `admin-contract: 1.0.0`. Verify: the version is on npm with provenance and installs in an empty project.
 
-- The owner confirms or changes each answer under Open Questions in `design.md`: name and scope, registry, first version, where the source lives, what replaces the pin, who merges bumps, and the licence. Record the answers there, and run `/opsx:update` if any differs from the recommendation.
-- The owner registers the npm scope, turns on two-factor sign-in, and sets up trusted publishing for `release.yml`. Do the last step close to the first release, because npm expires a configuration that isn't used within two days.
-- Archive `add-project-reports`, then add its `content-api-contract` requirement, which mentions copies, to this change's delta.
+## 7. Follow-ups after the first publish
 
-After the first version is published:
+- [ ] 7.1 SherRao/recipes PR: depend on the exact version, make `src/lib/admin-contract.ts` a re-export of the package, replace the hash pin with the version check, and update its README. Verify: its CI passes.
+- [ ] 7.2 SherRao/Website PR: the same, plus its PR template. Verify: its CI passes.
+- [ ] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README. Verify: its CI passes.
+- [ ] 7.4 SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file. Verify: the guide no longer mentions copying or pinning.
+- [ ] 7.5 Once every project has moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo. Verify: `pnpm test` passes.
 
-- Check that the version is on the registry with provenance and installs in an empty project.
-- SherRao/recipes PR: depend on the exact version, make `src/lib/admin-contract.ts` a re-export of the package, replace the hash pin with the version check, and update its README.
-- SherRao/Website PR: the same, plus its PR template.
-- SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file.
-- Once both projects have moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo.
-- Archive this change after its implementation has merged.
+Archive this change after its implementation has merged.

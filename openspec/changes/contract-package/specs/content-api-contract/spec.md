@@ -34,3 +34,25 @@ Every project that uses the package SHALL have a check in its CI that fails when
 
 - **WHEN** the admin repo publishes a new version of the contract
 - **THEN** each project keeps building with the version it has, and moves to the new one in its own change
+
+### Requirement: The panel supports reports before any project declares one
+
+Reports SHALL reach the admin panel's contract and pages before any project's manifest declares one. Reports SHALL be
+optional in the manifest, so adding them keeps the contract version, and a project whose manifest has no reports SHALL
+stay valid without any change beyond moving to a version of the contract that has them.
+
+#### Scenario: Project without reports
+
+- **WHEN** a project on contract version 1 answers a manifest with no `reports` field
+- **THEN** the panel accepts it and shows the project exactly as before
+
+#### Scenario: Project copy updated
+
+- **WHEN** a project moves to a version of the contract that adds reports, by bumping the package or replacing the copy
+  it still carries, and changes nothing else
+- **THEN** it builds, its check on the contract passes for the new version, and its manifest is still accepted
+
+#### Scenario: Older panel meets a project with reports
+
+- **WHEN** a panel without report support reads a manifest that lists reports
+- **THEN** it ignores them and the project's sections and flags still work
