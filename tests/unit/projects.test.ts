@@ -14,8 +14,8 @@ describe("the project registry", () => {
     it("registers production's projects only where their secrets are set", () => {
         expect(projects(env({}))).toEqual([]);
         expect(projects(env({ PROJECT_SITE_SECRET: " " }))).toEqual([]);
-        expect(REGISTERED.map((p) => p.id)).toEqual(["site", "recipes"]);
-        const [site, recipes] = REGISTERED;
+        expect(REGISTERED.map((p) => p.id)).toEqual(["site", "recipes", "tab"]);
+        const [site, recipes, tab] = REGISTERED;
         expect(site.apiBase).toBe("https://sherrao.tech/api/admin/v1");
         expect(recipes).toEqual({
             id: "recipes",
@@ -23,10 +23,19 @@ describe("the project registry", () => {
             apiBase: "https://recipes.sherrao.tech/api/admin/v1",
             secretEnv: "PROJECT_RECIPES_SECRET",
         });
-        expect(REGISTERED.map(projectProblem)).toEqual([null, null]);
+        expect(tab).toEqual({
+            id: "tab",
+            name: "Tab",
+            apiBase: "https://tab.sherrao.tech/api/admin/v1",
+            secretEnv: "PROJECT_TAB_SECRET",
+        });
+        expect(REGISTERED.map(projectProblem)).toEqual([null, null, null]);
         expect(projects(env({ PROJECT_SITE_SECRET: "s" }))).toEqual([site]);
         expect(projects(env({ PROJECT_RECIPES_SECRET: "r" }))).toEqual([recipes]);
-        expect(projects(env({ PROJECT_SITE_SECRET: "s", PROJECT_RECIPES_SECRET: "r" }))).toEqual(REGISTERED);
+        expect(projects(env({ PROJECT_TAB_SECRET: "t" }))).toEqual([tab]);
+        expect(
+            projects(env({ PROJECT_SITE_SECRET: "s", PROJECT_RECIPES_SECRET: "r", PROJECT_TAB_SECRET: "t" })),
+        ).toEqual(REGISTERED);
     });
 
     it("uses ADMIN_PROJECTS instead, for local development and tests", () => {
