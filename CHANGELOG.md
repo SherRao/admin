@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/SherRao/admin/compare/v0.7.0...v0.7.1) (2026-12-26)
+
+
+### Documentation
+
+* **openspec:** archive link-report-figures and list Tab's contract copy ([#59](https://github.com/SherRao/admin/issues/59)) ([19f4840](https://github.com/SherRao/admin/commit/19f48405ce63e5d65ed677d376febd5edbfadfc6))
+
 ## [0.7.0](https://github.com/SherRao/admin/compare/v0.6.0...v0.7.0) (2026-12-25)
 
 
