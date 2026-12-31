@@ -1,6 +1,6 @@
 {
     "name": "@sherrao/admin-contract",
-    "version": "0.0.0",
+    "version": "1.0.0",
     "description": "The content API contract between SherRao/admin and the projects it edits: types, signing and verification.",
     "license": "MIT",
     "repository": {
