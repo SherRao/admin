@@ -313,17 +313,17 @@ describe("the admin contract", () => {
     });
 });
 
-// SherRao/admin owns the contract; every repo keeps a byte-for-byte copy, so the whole file's hash is pinned here.
-const CONTRACT_SHA256 = "c7f46426bde8e6e1f72a52c03edaad384732db9b5f571e6e9bbc1562ee576088";
+// Some projects still carry a copy of this file, pinned the same way. Remove this once they all use the package.
+const CONTRACT_SHA256 = "8107b22b918f12130ee844b3ab9f53706dd05544bc04dfced52e1502bd9bdc81";
 
 describe("contract file", () => {
-    it("is byte-for-byte the copy owned by SherRao/admin", () => {
-        const file = readFileSync(new URL("../../src/lib/admin-contract.ts", import.meta.url));
+    it("matches its pinned hash", () => {
+        const file = readFileSync(new URL("../../packages/admin-contract/src/index.ts", import.meta.url));
         const hash = createHash("sha256").update(file).digest("hex");
         expect(
             hash,
-            "src/lib/admin-contract.ts differs from the pinned copy. SherRao/admin owns the contract: make the change " +
-                "there, then copy the whole file from SherRao/admin and update CONTRACT_SHA256 here.",
+            "packages/admin-contract/src/index.ts changed. If that's meant, update CONTRACT_SHA256 here, and the copy " +
+                "in each project that hasn't moved to @sherrao/admin-contract.",
         ).toBe(CONTRACT_SHA256);
     });
 });

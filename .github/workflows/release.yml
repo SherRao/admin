@@ -2,6 +2,7 @@ name: Release
 
 # On every push to main, release-please keeps a release PR up to date (version bump + changelog).
 # Merging that PR tags a release, and this workflow then merges the tag into "live", which Vercel deploys.
+# If the release includes a new version of packages/admin-contract, it's then published to npm.
 
 on:
   push:
@@ -18,6 +19,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      contract_released: ${{ steps.release.outputs['packages/admin-contract--release_created'] }}
+      contract_tag: ${{ steps.release.outputs['packages/admin-contract--tag_name'] }}
     steps:
       - name: Run release-please
         id: release
@@ -38,3 +42,31 @@ jobs:
             -f base=live \
             -f head="$SHA" \
             -f commit_message="release: $TAG to live"
+
+  # Runs only when the release PR that was just merged had a new contract version, and only after the panel's release
+  # is in "live". If it fails, the panel's release stands: fix the cause and re-run this job (see README.md, Releases).
+  publish-contract:
+    needs: release
+    if: needs.release.outputs.contract_released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Signs in to npm as this workflow (trusted publishing), so there's no npm token to store.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.contract_tag }}
+      - uses: ./.github/actions/setup
+
+      - name: Build the package
+        run: pnpm build:contract
+
+      - name: Test the build
+        run: pnpm test
+        env:
+          CONTRACT_DIST: packages/admin-contract/dist
+
+      - name: Publish to npm
+        run: npm publish
+        working-directory: packages/admin-contract

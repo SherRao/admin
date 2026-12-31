@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/SherRao/admin/compare/v0.7.1...v0.8.0) (2026-12-31)
+
+
+### Features
+
+* **contract:** publish the contract as an npm package ([#58](https://github.com/SherRao/admin/issues/58)) ([b2b46a6](https://github.com/SherRao/admin/commit/b2b46a6124379b4133f045bc5d44b811659f678e))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump @types/react from 19.3.3 to 19.3.4 ([#64](https://github.com/SherRao/admin/issues/64)) ([f6b9da3](https://github.com/SherRao/admin/commit/f6b9da3049be1630ed7f8ff6af2e76e8f91f62ea))
+* **deps:** bump js-yaml ([#66](https://github.com/SherRao/admin/issues/66)) ([4399f0b](https://github.com/SherRao/admin/commit/4399f0bc50f0a0d08cbcb2f6006b32110fc791dc))
+* **deps:** bump lint-staged from 17.6.3 to 17.7.1 ([#61](https://github.com/SherRao/admin/issues/61)) ([53b5571](https://github.com/SherRao/admin/commit/53b557116a2e66041821cb008a3a7908248d5fdd))
+* **deps:** bump oxfmt from 0.83.0 to 0.85.0 ([#62](https://github.com/SherRao/admin/issues/62)) ([9b1871c](https://github.com/SherRao/admin/commit/9b1871c6647049c9b7983ebb3e152963eecb4224))
+* **deps:** bump oxlint from 1.97.0 to 1.100.0 ([#63](https://github.com/SherRao/admin/issues/63)) ([5939651](https://github.com/SherRao/admin/commit/59396519158b6ff43c0e67fa6284b9d7d3822e24))
+
 ## [0.7.1](https://github.com/SherRao/admin/compare/v0.7.0...v0.7.1) (2026-12-26)
 
 

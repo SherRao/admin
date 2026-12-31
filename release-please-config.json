@@ -39,6 +39,13 @@
         }
     ],
     "packages": {
-        ".": {}
+        ".": {
+            "package-name": ""
+        },
+        "packages/admin-contract": {
+            "component": "admin-contract",
+            "initial-version": "1.0.0",
+            "include-component-in-tag": true
+        }
     }
 }

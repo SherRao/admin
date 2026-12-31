@@ -52,8 +52,8 @@ The full list of Web Content Accessibility Guidelines can be found [here](https:
 
 # Contract Changes
 <!-- REQUIRED -->
-<!-- src/lib/admin-contract.ts is owned by this repo and copied byte-for-byte into each project. -->
-- [ ] If this changes src/lib/admin-contract.ts: the panel supports any new field kind, and each consumer repo's copy and pin are updated in follow-up PRs.
+<!-- packages/admin-contract/src/index.ts is owned by this repo and published as @sherrao/admin-contract. A project that hasn't moved to the package has a byte-for-byte copy. -->
+- [ ] If this changes packages/admin-contract/src/index.ts: the panel supports any new field kind, the commit type matches the version bump projects need, and each project's version (or its copy and pin) is updated in a follow-up PR.
 
 # Changes to Dependencies
 <!-- OPTIONAL -->
