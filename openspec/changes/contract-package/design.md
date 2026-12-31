@@ -4,9 +4,9 @@
 
 See `proposal.md` for the motivation. The facts that shape the approach:
 
-- The contract imports only `node:crypto`. Website, recipes and Tab carry the same copy on their default branches (SHA-256 `9d72fd17…`). It's one change behind this repo, which has since added the optional `report` on a report's figure (#57).
+- The contract imports only `node:crypto`. Website, recipes and Tab carry the same copy on their default branches (SHA-256 `c7f46426…`). It's up to date: only the header differs from this change's file.
 - The projects import it through their own `src/lib/admin-contract.ts`: 13 files in Website, 16 in recipes and 6 in Tab.
-- release-please runs in manifest mode with one component, `.`, tagged `vX.Y.Z` and at 0.7.0. `release.yml` merges each release into `live`, which Vercel deploys.
+- release-please runs in manifest mode with one component, `.`, tagged `vX.Y.Z` and at 0.7.1. `release.yml` merges each release into `live`, which Vercel deploys.
 - release-please assigns commits to a component by the paths they touch.
 - The fixture project runs under Node's type stripping, so it imports the contract by its `.ts` path.
 

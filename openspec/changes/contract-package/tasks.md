@@ -39,7 +39,7 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 - [ ] 7.1 SherRao/recipes PR: depend on the exact version, make `src/lib/admin-contract.ts` a re-export of the package, replace the hash pin with the version check, and update its README. Verify: its CI passes.
 - [ ] 7.2 SherRao/Website PR: the same, plus its PR template. Verify: its CI passes.
-- [ ] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README. Verify: its CI passes.
+- [ ] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README, and its pin in `src/lib/__tests__/admin-contract.test.ts`. Verify: its CI passes.
 - [ ] 7.4 SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file. Verify: the guide no longer mentions copying or pinning.
 - [ ] 7.5 Once every project has moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo. Verify: `pnpm test` passes.
 

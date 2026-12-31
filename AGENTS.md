@@ -288,6 +288,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 2. The owner merges the release PR, which releases the panel and then publishes the package (see the README's Releases).
 3. Each project moves to the new version in its own PR.
 
-A project that hasn't moved to the package yet still has a byte-for-byte copy at `src/lib/admin-contract.ts` with a pinned hash. Never edit a copy: after a change here, copy the whole file over and update that repo's pin.
+A project that hasn't moved to the package yet still has a byte-for-byte copy at `src/lib/admin-contract.ts` with a pinned hash, in `tests/unit/admin-contract.test.ts` or, in Tab, `src/lib/__tests__/admin-contract.test.ts`. Never edit a copy: after a change here, copy the whole file over and update that repo's pin. SherRao/Template's `docs/admin-panel.md` still describes copying, until its follow-up PR.
 
 A field kind must ship to the panel before any project's layout uses it, and so must reports (and any other optional manifest addition) before any project's manifest declares one.
