@@ -10,7 +10,8 @@
         ".vercel/",
         "test-results/",
         "tsconfig.tsbuildinfo",
-        ".github/pull_request_template.md"
+        ".github/pull_request_template.md",
+        "packages/*/CHANGELOG.md"
     ],
     "overrides": [
         {

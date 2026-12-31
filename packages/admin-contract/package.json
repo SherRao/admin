@@ -1,0 +1,24 @@
+{
+    "name": "@sherrao/admin-contract",
+    "version": "0.0.0",
+    "description": "The content API contract between SherRao/admin and the projects it edits: types, signing and verification.",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/SherRao/admin.git",
+        "directory": "packages/admin-contract"
+    },
+    "type": "module",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "publishConfig": {
+        "access": "public"
+    }
+}
