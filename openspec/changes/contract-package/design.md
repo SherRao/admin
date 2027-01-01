@@ -29,7 +29,9 @@ Nothing changes in who can sign in, what the panel sends to a project, or what i
 
 The owner confirmed the choices these rest on (see "Confirmed by the owner"). The specs avoid naming the package, registry or version.
 
-**1. The source moves to `packages/admin-contract/src/index.ts`.** `src/lib/admin-contract.ts` becomes a one-line re-export of it by relative path, so no import in the panel, its tests or the fixture changes, and `pnpm dev` needs no build step. The move is needed for releases: release-please would never see a change to `src/lib/` as a change to a component at `packages/admin-contract`.
+**1. The source moves to `packages/admin-contract/src/index.ts`.** The panel and its tests import it as `@sherrao/admin-contract`, which `paths` in `tsconfig.json` and an alias in `vitest.config.mts` point at the source, so `pnpm dev` needs no build step. The fixture project runs on plain Node, which ignores both, so it imports the source by its relative path. The move is needed for releases: release-please would never see a change to `src/lib/` as a change to a component at `packages/admin-contract`.
+
+_Alternative:_ keep `src/lib/admin-contract.ts` as a one-line re-export, so no import changes. That's what first shipped. Replaced on 2026-12-31, because the extra module did nothing but forward.
 
 _Alternative:_ keep the source in `src/lib/` and build the package from it. Rejected, because contract changes wouldn't bump the package.
 
@@ -62,7 +64,7 @@ npm needs the package to exist before it can have a trusted publisher, so the ow
 
 1. Ship this change. Merging it publishes nothing.
 2. The owner sets up the npm package and its trusted publisher, then merges the next release PR, which publishes the first version. Nothing changes for the projects.
-3. Move recipes first, then Website and Tab, one PR each. Each keeps `src/lib/admin-contract.ts` as a one-line re-export of the package, so its other imports don't change.
+3. Move recipes first, then Website and Tab, one PR each. Each imports the package by name and deletes its `src/lib/admin-contract.ts`.
 4. Update Template's guide, then remove this repo's hash pin.
 
 Rollback: a project reverts its own PR and is back on its copy. In this repo, reverting the publish job stops further versions. Published versions stay available.
@@ -74,7 +76,7 @@ The owner approved every recommendation in this change's proposal PR (#47). Thes
 1. **Name and scope:** `@sherrao/admin-contract`. It matches the file name and the GitHub owner.
 2. **Registry:** public npm. The repo is public, so the code already is. GitHub Packages needs an access token to install even public packages, which would put a token in each project's CI, Vercel and Dependabot setup.
 3. **First version:** `1.0.0`. The contract is in production in three projects, and before 1.0 this repo's release settings bump only the minor version for a breaking change. It matching `CONTRACT_VERSION = 1` is a coincidence, and the package's README says so.
-4. **Source:** one source in `packages/admin-contract/`, with `src/lib/admin-contract.ts` as a one-line re-export. If the panel imported the published version, a field kind would have to be published before the editor could support it, which breaks the rule that both land together.
+4. **Source:** one source in `packages/admin-contract/`, imported by the package's name with no module in between (revised 2026-12-31 from a one-line re-export in `src/lib/`). If the panel imported the published version, a field kind would have to be published before the editor could support it, which breaks the rule that both land together.
 5. **What replaces a project's pin test:** an exact version, which `pnpm install --frozen-lockfile` enforces together with its integrity hash. All three projects' CI already runs it. A small unit test checks that the declared version is exact, with a failure message naming `SherRao/admin`, and the known-answer signature test stays.
 6. **Version bumps:** the owner merges them by hand, with no auto-merge. All three projects already get weekly Dependabot PRs for npm packages. A major version needs a planned change instead of a merged bump.
 7. **Licence:** MIT for the package only, held by "SherRao". The rest of this repo has no licence file.

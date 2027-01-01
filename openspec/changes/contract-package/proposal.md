@@ -8,9 +8,9 @@ Every consumer needs the same bytes, which a versioned package provides: one pub
 
 ## What Changes
 
-- The contract is published as an npm package from this repo. It's `@sherrao/admin-contract` on public npm, with one entry point that exports everything `src/lib/admin-contract.ts` exports today (types, constants, signing and verification). It has no dependencies and uses only `node:crypto`.
+- The contract is published as an npm package from this repo. It's `@sherrao/admin-contract` on public npm, with one entry point that exports everything in the contract (types, constants, signing and verification). It has no dependencies and uses only `node:crypto`.
 - release-please versions the package as a second component of this repo. The release workflow publishes it after the panel's release has been merged into `live`.
-- Projects depend on a version of the package instead of keeping a copy. In each project, a version check replaces the SHA-256 drift test.
+- Projects depend on a version of the package instead of keeping a copy, and import it by name, as the panel does. In each project, a version check replaces the SHA-256 drift test.
 - The ownership rules in `AGENTS.md`, `README.md`, `openspec/config.yaml` and the PR template change from "copy the file and update the pin" to "release a version and bump it".
 
 The wire format and `CONTRACT_VERSION` don't change. `CONTRACT_VERSION` stays the version of the wire format, separate from the package's version.
@@ -35,7 +35,7 @@ The owner confirmed the package name, registry, first version and four other cho
 
 ## Impact
 
-- **This repo:** the contract source and its package files, `src/lib/admin-contract.ts`, `tests/unit/`, `release-please-config.json`, `.github/workflows/release.yml`, the lint and format scripts, and the rules listed above. The panel behaves the same.
+- **This repo:** the contract source and its package files, `src/lib/admin-contract.ts` (removed), the panel's imports, `tsconfig.json`, `vitest.config.mts`, `tests/`, `release-please-config.json`, `.github/workflows/release.yml`, the lint and format scripts, and the rules listed above. The panel behaves the same.
 - **SherRao/Website, SherRao/recipes and SherRao/Tab (follow-ups):** each adds the dependency, drops its copy and replaces its hash pin. Until then, their copies keep working.
 - **SherRao/Template (follow-up):** `docs/admin-panel.md` describes copying and pinning, and changes to installing the package.
 - **New outside dependency:** a package registry account that the owner controls.

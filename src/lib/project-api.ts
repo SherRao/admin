@@ -11,7 +11,7 @@ import {
     type SaveResult,
     type SectionRead,
     type SectionSaveResult,
-} from "./admin-contract";
+} from "@sherrao/admin-contract";
 import { projectSecret, type Project } from "./projects";
 
 /** The contract versions this panel can edit. A project reporting any other is shown as unavailable. */

@@ -11,7 +11,7 @@ import {
     type ReportPage,
     type RevisionEntry,
     type UploadMode,
-} from "../../src/lib/admin-contract.ts";
+} from "../../packages/admin-contract/src/index.ts";
 import { LAYOUT, problems, seed, UPLOADS, warnings } from "./content.ts";
 
 /**

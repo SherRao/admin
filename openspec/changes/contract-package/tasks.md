@@ -32,15 +32,19 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 ## 6. First publish (owner)
 
 - [x] 6.1 Before merging the implementation PR, merge or close any open release PR. Verify: no release PR is open on `release-please--branches--main--components--admin`, and the last one merged was tagged and released.
-- [ ] 6.2 Register the `@sherrao` npm scope, turn on two-factor sign-in, create the package, and add a trusted publisher for `release.yml` that allows `npm publish`. Do it just before merging the release PR, because npm expires a trusted publisher that hasn't published within two days. Verify: the package's settings on npmjs.com list `SherRao/admin` and `release.yml`.
-- [ ] 6.3 Merge the release PR titled `chore: release main` that has `admin-contract: 1.0.0`. Verify: the version is on npm with provenance and installs in an empty project.
+- [x] 6.2 Register the `@sherrao` npm scope, turn on two-factor sign-in, create the package, and add a trusted publisher for `release.yml` that allows `npm publish`. Do it just before merging the release PR, because npm expires a trusted publisher that hasn't published within two days. Verify: the package's settings on npmjs.com list `SherRao/admin` and `release.yml`.
+- [x] 6.3 Merge the release PR titled `chore: release main` that has `admin-contract: 1.0.0`. Verify: the version is on npm with provenance and installs in an empty project.
 
 ## 7. Follow-ups after the first publish
 
-- [ ] 7.1 SherRao/recipes PR: depend on the exact version, make `src/lib/admin-contract.ts` a re-export of the package, replace the hash pin with the version check, and update its README. Verify: its CI passes.
+- [ ] 7.1 SherRao/recipes PR: depend on the exact version, import the package by name in place of `src/lib/admin-contract.ts`, replace the hash pin with the version check, and update its README. Verify: its CI passes.
 - [ ] 7.2 SherRao/Website PR: the same, plus its PR template. Verify: its CI passes.
 - [ ] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README, and its pin in `src/lib/__tests__/admin-contract.test.ts`. Verify: its CI passes.
 - [ ] 7.4 SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file. Verify: the guide no longer mentions copying or pinning.
 - [ ] 7.5 Once every project has moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo. Verify: `pnpm test` passes.
+
+## 8. Direct imports
+
+- [x] 8.1 Point `@sherrao/admin-contract` at the source in `tsconfig.json` and `vitest.config.mts`, import it by that name (the fixture project by relative path), and delete `src/lib/admin-contract.ts`. Update `AGENTS.md` and `README.md`. Verify: `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` and `pnpm test:e2e` pass.
 
 Archive this change after its implementation has merged.

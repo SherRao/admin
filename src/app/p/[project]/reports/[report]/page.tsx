@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import type { ReportCell, ReportInfo, ReportStat } from "@/lib/admin-contract";
+import type { ReportCell, ReportInfo, ReportStat } from "@sherrao/admin-contract";
 import { isUnavailable, loadProject, projectHref, readFrom } from "@/lib/load-project";
 import { pageNumber, PER_PAGE } from "@/lib/paging";
 import { reportHref } from "@/lib/report-links";

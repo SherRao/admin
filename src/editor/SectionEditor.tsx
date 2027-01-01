@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { UploadRules } from "@sherrao/admin-contract";
 import type { Field } from "./fields";
 import { saveSection } from "@/app/actions";
-import type { UploadRules } from "@/lib/admin-contract";
 import type { Ctx, UploadMode } from "./context";
 import { remapListErrors, warningsByPath } from "./errors";
 import { Fields } from "./FieldView";
