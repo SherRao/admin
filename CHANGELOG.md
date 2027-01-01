@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/SherRao/admin/compare/v0.8.0...v0.8.1) (2027-01-01)
+
+
+### Miscellaneous Chores
+
+* **contract:** remove the hash pin and archive contract-package ([#68](https://github.com/SherRao/admin/issues/68)) ([1cea616](https://github.com/SherRao/admin/commit/1cea616e5bd3051e3cc77b4aee3d794f85e8e90d))
+
 ## [0.8.0](https://github.com/SherRao/admin/compare/v0.7.1...v0.8.0) (2026-12-31)
 
 
