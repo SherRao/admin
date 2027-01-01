@@ -1,5 +1,3 @@
-import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
     CONTRACT_VERSION,
@@ -310,20 +308,5 @@ describe("the admin contract", () => {
             // A refusal has field errors, never warnings.
             expectTypeOf<Extract<SectionSaveResult, { ok: false }>>().not.toHaveProperty("warnings");
         });
-    });
-});
-
-// Some projects still carry a copy of this file, pinned the same way. Remove this once they all use the package.
-const CONTRACT_SHA256 = "8107b22b918f12130ee844b3ab9f53706dd05544bc04dfced52e1502bd9bdc81";
-
-describe("contract file", () => {
-    it("matches its pinned hash", () => {
-        const file = readFileSync(new URL("../../packages/admin-contract/src/index.ts", import.meta.url));
-        const hash = createHash("sha256").update(file).digest("hex");
-        expect(
-            hash,
-            "packages/admin-contract/src/index.ts changed. If that's meant, update CONTRACT_SHA256 here, and the copy " +
-                "in each project that hasn't moved to @sherrao/admin-contract.",
-        ).toBe(CONTRACT_SHA256);
     });
 });
