@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import type { UploadMode } from "../../src/lib/admin-contract.ts";
+import type { UploadMode } from "../../packages/admin-contract/src/index.ts";
 import { createFixtureProject } from "./project.ts";
 
 /**

@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { Rejection, SaveResult, SectionSaveResult } from "@sherrao/admin-contract";
 import { signOut } from "@/auth";
-import type { Rejection, SaveResult, SectionSaveResult } from "@/lib/admin-contract";
 import { projectHref } from "@/lib/load-project";
 import { NotOwnerError } from "@/lib/owner";
 import { ProjectUnavailableError, projectApi } from "@/lib/project-api";

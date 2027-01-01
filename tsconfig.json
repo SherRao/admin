@@ -15,7 +15,7 @@
         "jsx": "react-jsx",
         "incremental": true,
         "plugins": [{ "name": "next" }],
-        "paths": { "@/*": ["./src/*"] }
+        "paths": { "@/*": ["./src/*"], "@sherrao/admin-contract": ["./packages/admin-contract/src/index.ts"] }
     },
     "include": ["next-env.d.ts", "**/*.ts", "**/*.mts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
     "exclude": ["node_modules", "packages/*/dist"]

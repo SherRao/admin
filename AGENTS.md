@@ -61,11 +61,14 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
     - `load-project.ts`: `loadProject` (a project, its client and manifest,
       cached per request), `readFrom` (a later read that may find the project
       unavailable), `sectionLayout` and `projectHref`.
-    - `admin-contract.ts`: re-exports the contract from
-      `packages/admin-contract/src/index.ts`, which is what the panel imports.
     - `paging.ts`: page-number parsing for the history and reports.
     - `report-links.ts`: `reportHref`, which keeps a report's link only when
       it's http(s) on the project's own origin.
+- `packages/admin-contract/`: the contract's source, published as
+  `@sherrao/admin-contract`. Import it by that name, which `tsconfig.json` and
+  `vitest.config.mts` point at the source, so there's no build step. The fixture
+  project runs on plain Node, which ignores both, so it imports the source by
+  its relative path.
 - `src/editor/`: the section editor, ported from the site.
   `SectionEditor.tsx` is the form, `FieldView.tsx` draws a field by its
   `kind`, `inputs.tsx` / `lists.tsx` / `UploadButton.tsx` are the controls,

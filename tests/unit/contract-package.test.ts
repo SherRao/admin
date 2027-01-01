@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import * as source from "@/lib/admin-contract";
+import * as source from "@sherrao/admin-contract";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 

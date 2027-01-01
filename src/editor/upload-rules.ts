@@ -1,4 +1,4 @@
-import type { UploadRules } from "@/lib/admin-contract";
+import type { UploadRules } from "@sherrao/admin-contract";
 
 /*
  * Checks and names files by the upload kinds a project's manifest declares (the site's src/lib/upload-rules.ts, made

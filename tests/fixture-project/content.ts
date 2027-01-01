@@ -1,4 +1,4 @@
-import type { FieldError, LayoutField, SectionLayout, UploadRules } from "../../src/lib/admin-contract.ts";
+import type { FieldError, LayoutField, SectionLayout, UploadRules } from "../../packages/admin-contract/src/index.ts";
 
 /**
  * The fixture project's content: a small made-up site with one of every kind of field the contract's layout has, so

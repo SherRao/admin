@@ -1,5 +1,5 @@
 import { expect, type APIRequestContext } from "@playwright/test";
-import { sign } from "../../src/lib/admin-contract";
+import { sign } from "@sherrao/admin-contract";
 
 /**
  * The fixture projects the panel manages in the end-to-end tests: in-memory content API servers

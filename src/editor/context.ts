@@ -1,4 +1,4 @@
-import type { UploadMode, UploadRules } from "@/lib/admin-contract";
+import type { UploadMode, UploadRules } from "@sherrao/admin-contract";
 import type { Path, Value } from "./form-state";
 
 export type { UploadMode };

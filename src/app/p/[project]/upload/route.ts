@@ -1,4 +1,4 @@
-import type { Manifest } from "@/lib/admin-contract";
+import type { Manifest } from "@sherrao/admin-contract";
 import { NotOwnerError } from "@/lib/owner";
 import { isRejection, ProjectUnavailableError, projectApi } from "@/lib/project-api";
 import { findProject } from "@/lib/projects";
