@@ -92,8 +92,7 @@ Husky runs lint-staged on commit, commitlint on the commit message, and
   store it, or add storage credentials for a project.
 - **The contract is owned here.** Change
   `packages/admin-contract/src/index.ts` in this repo and nowhere else (see
-  "Shared admin contract"). The pinned hash in
-  `tests/unit/admin-contract.test.ts` must match it.
+  "Shared admin contract").
 - **Catch only the errors you mean.** Catch a specific class
   (`NotOwnerError`, `ProjectUnavailableError`) and rethrow everything else.
   Never `catch {}` and return a default: that turns a broken registry or a bug
@@ -287,10 +286,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 `packages/admin-contract/src/index.ts` is owned by this repo (SherRao/admin) and published to npm as `@sherrao/admin-contract`. The projects that use it (SherRao/Website, SherRao/recipes and SherRao/Tab) install an exact version. To change the contract:
 
-1. Change it here, update its pinned hash in `tests/unit/admin-contract.test.ts`, and use `feat` for an optional addition, `fix` for a fix and `!` for a breaking change. The commit type sets the package's next version. `CONTRACT_VERSION` changes only when the wire format breaks.
+1. Change it here, and use `feat` for an optional addition, `fix` for a fix and `!` for a breaking change. The commit type sets the package's next version. `CONTRACT_VERSION` changes only when the wire format breaks.
 2. The owner merges the release PR, which releases the panel and then publishes the package (see the README's Releases).
 3. Each project moves to the new version in its own PR.
-
-A project that hasn't moved to the package yet still has a byte-for-byte copy at `src/lib/admin-contract.ts` with a pinned hash, in `tests/unit/admin-contract.test.ts` or, in Tab, `src/lib/__tests__/admin-contract.test.ts`. Never edit a copy: after a change here, copy the whole file over and update that repo's pin. SherRao/Template's `docs/admin-panel.md` still describes copying, until its follow-up PR.
 
 A field kind must ship to the panel before any project's layout uses it, and so must reports (and any other optional manifest addition) before any project's manifest declares one.

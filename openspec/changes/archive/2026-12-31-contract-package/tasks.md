@@ -37,11 +37,11 @@ These tasks follow the decisions the owner confirmed in `design.md`. Sections 6 
 
 ## 7. Follow-ups after the first publish
 
-- [ ] 7.1 SherRao/recipes PR: depend on the exact version, import the package by name in place of `src/lib/admin-contract.ts`, replace the hash pin with the version check, and update its README. Verify: its CI passes.
-- [ ] 7.2 SherRao/Website PR: the same, plus its PR template. Verify: its CI passes.
-- [ ] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README, and its pin in `src/lib/__tests__/admin-contract.test.ts`. Verify: its CI passes.
-- [ ] 7.4 SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file. Verify: the guide no longer mentions copying or pinning.
-- [ ] 7.5 Once every project has moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo. Verify: `pnpm test` passes.
+- [x] 7.1 SherRao/recipes PR: depend on the exact version, import the package by name in place of `src/lib/admin-contract.ts`, replace the hash pin with the version check, and update its README. Verify: its CI passes.
+- [x] 7.2 SherRao/Website PR: the same, plus its PR template. Verify: its CI passes.
+- [x] 7.3 SherRao/Tab PR: the same, with its `AGENTS.md` instead of a README, and its pin in `src/lib/__tests__/admin-contract.test.ts`. Verify: its CI passes.
+- [x] 7.4 SherRao/Template PR: `docs/admin-panel.md` says to install the package instead of copying the file. Verify: the guide no longer mentions copying or pinning.
+- [x] 7.5 Once every project has moved, remove the hash pin from `tests/unit/admin-contract.test.ts` in this repo. Verify: `pnpm test` passes.
 
 ## 8. Direct imports
 

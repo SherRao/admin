@@ -43,7 +43,7 @@ Every route sends `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ances
 
 `src/lib/projects.ts` registers each project as `{ id, name, apiBase, secretEnv }`. The panel signs every request to a project's content API with the secret in `secretEnv`, which must be one of that project's `ADMIN_API_SECRETS`. A project whose secret isn't set isn't registered, and secrets are set only in Production, so preview deployments manage nothing.
 
-The contract both sides follow is `packages/admin-contract/src/index.ts`. This repo owns it, and projects install it as `@sherrao/admin-contract` (see [Releases](#releases)); one that hasn't moved to the package yet has a byte-for-byte copy. The panel imports it by the same name, which `tsconfig.json` points at the source. `src/lib/project-api.ts` is the signed client.
+The contract both sides follow is `packages/admin-contract/src/index.ts`. This repo owns it, and projects install it as `@sherrao/admin-contract` (see [Releases](#releases)). The panel imports it by the same name, which `tsconfig.json` points at the source. `src/lib/project-api.ts` is the signed client.
 
 ## Pages
 
