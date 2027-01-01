@@ -57,8 +57,8 @@ describe("the admin contract", () => {
     });
 
     describe("signatures", () => {
-        // A fixed vector, computed independently (with openssl). The admin app's copy of the contract checks the
-        // same one, so the two can't drift apart unnoticed.
+        // A fixed vector, computed independently (with openssl). Each project checks the same one against the
+        // package it installed, so the two can't drift apart unnoticed.
         it("match the known-answer vector", () => {
             const body = '{"data":{"headline":"hi"},"version":"3"}';
             expect(
